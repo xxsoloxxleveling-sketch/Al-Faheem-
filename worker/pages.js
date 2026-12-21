@@ -147,7 +147,11 @@ ${[[phone,'tel:+'+phone,t('Call us','اتصل بنا'),'+'+phone],[wa,'https://w
 <div class="inputs"><label>${t('Full name','الاسم الكامل')} *<input name="name" required maxlength="100" autocomplete="name"></label><label>${t('Phone number','رقم الهاتف')} *<input type="tel" name="phone" required minlength="7" maxlength="25" dir="ltr" placeholder="+971" autocomplete="tel"></label>
 <label>${t('Email (optional)','البريد الإلكتروني (اختياري)')}<input name="email" type="email" maxlength="180" autocomplete="email"></label>
 <label>${t('Service','الخدمة')}${q?' *':''}<select name="service" ${q?'required':''}><option value="">${q?t('Choose a service','اختر الخدمة'):t('General inquiry','استفسار عام')}</option>${c.services.map(x=>`<option value="${esc(x.name)}" ${x.slug===params.get('service')?'selected':''}>${name(x)}</option>`).join('')}</select></label></div>
-<label>${q?t('Work details and location','تفاصيل العمل والموقع'):t('Message','الرسالة')} *<textarea name="message" placeholder="${t('Include your area and a convenient time to reach you.','اذكر منطقتك والوقت الأنسب للتواصل.')}" required maxlength="2500">${esc(pre)}</textarea></label>
+${q?`<fieldset class="extras"><legend>${t('Add other services','أضف خدمات أخرى')}</legend>${c.services.map(x=>`<label><input type="checkbox" value="${esc(x.name)}"><span>${name(x)}</span></label>`).join('')}</fieldset>
+<div class="inputs"><label>${t('Area or building','المنطقة أو المبنى')}<input name="area" maxlength="95" placeholder="${t('e.g. Dubai Marina','مثال: دبي مارينا')}"></label>
+<label>${t('Preferred visit date','تاريخ الزيارة المفضل')}<input name="preferred" type="date"></label></div>`:''}
+<label>${q?t('Work details','تفاصيل العمل'):t('Message','الرسالة')} *<textarea name="message" placeholder="${t('Include your area and a convenient time to reach you.','اذكر منطقتك والوقت الأنسب للتواصل.')}" required maxlength="2300">${esc(pre)}</textarea></label>
+${q?`<div id="recap" aria-live="polite"></div><small>${t('We’ll confirm availability before booking a visit.','سنؤكد الموعد المتاح قبل حجز الزيارة.')}</small>`:''}
 <button>${q?t('Request free quotation','طلب عرض سعر مجاني'):t('Send message','أرسل الرسالة')} ${icon(6)}</button><output aria-live="polite"></output></form></section></div>
 <section class="wrap location" id="location"><div class="row"><div><div class="eyebrow">${c.map?t('Location','الموقع'):t('Service area','منطقة الخدمة')}</div><h2>${c.map?esc(c.map):area}</h2></div>${go('https://www.google.com/maps/search/?api=1&query='+map,t('Open Google Maps','افتح الخرائط'),'dark')}</div><iframe title="Service area map" loading="lazy" height="330" src="https://maps.google.com/maps?q=${map}&amp;z=${c.map?15:10}&amp;output=embed"></iframe></section>`}
 function inside(ar){
@@ -206,14 +210,14 @@ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)
 const box=$('.jobbox')
 if(box){
 const fields=all('.tasklist input'),options=all('[data-option]')
-const links=all('.detail a.btn[href^="/quote"],.jobfoot a,.banner a[href^="/quote"],.quickbar a[href^="/quote"],header a.btn[href^="/quote"]')
+const links=()=>all('.detail a.btn[href^="/quote"],.jobfoot a,.banner a[href^="/quote"],.quickbar a[href^="/quote"],header a.btn[href^="/quote"]')
 const base=new URL($('.jobfoot a').href)
 function updateJob(){
 const tasks=fields.filter(el=>el.checked).map(el=>el.value),selected=options.find(el=>el.getAttribute('aria-pressed')==='true')
 const details=[...tasks,selected?.dataset.option].filter(Boolean).join(' · ')
 const dest=new URL(base)
 if(details)dest.searchParams.set('details',details)
-links.forEach(a=>a.href=dest.href)
+links().forEach(a=>a.href=dest.href)
 $('.jobfoot output').textContent=tasks.length?(ar?'المهام المحددة '+tasks.length:tasks.length+(tasks.length===1?' task selected':' tasks selected')):''
 }
 fields.forEach(el=>el.onchange=updateJob)
@@ -223,6 +227,7 @@ options.forEach(x=>x.setAttribute('aria-pressed',String(x===el&&toggle)))
 updateJob()
 })
 updateJob()
+addEventListener('DOMContentLoaded',updateJob)
 addEventListener('pageshow',updateJob)
 }
 let filters=all('[data-filter]'),photos=all('[data-cat]'),dlg=$('dialog')
@@ -235,8 +240,34 @@ $('#close').onclick=()=>dlg.close();$('#prev').onclick=()=>view(index-1);$('#nex
 dlg.onkeydown=e=>{if(e.key==='ArrowLeft')view(index-1);if(e.key==='ArrowRight')view(index+1)}
 let start;dlg.ontouchstart=e=>start=e.touches[0].clientX;dlg.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65)view(index+(dx<0?1:-1))}}
 let f=$('#inquiry')
+const multi=$('.extras')
+function draft(){
+ const values=Object.fromEntries(new FormData(f))
+ if(!multi)return values
+ const options=all('.extras input').filter(x=>x.checked&&!x.disabled)
+ const service=[values.service,...options.map(x=>x.value)].filter(Boolean).join(' + ')
+ const message=[values.area&&'Area: '+values.area,values.preferred&&'Preferred date: '+values.preferred,values.message].filter(Boolean).join('\n')
+ return {service,name:values.name,email:values.email,phone:values.phone,message}
+}
+if(multi){
+ const day=f.elements.preferred
+ day.min=new Date(Date.now()+4*3600*1000).toISOString().slice(0,10)
+ function sync(){
+   const main=f.elements.service
+   const names=main.value?[main.selectedOptions[0].textContent]:[]
+   all('.extras input').forEach(x=>{
+    x.disabled=x.value===main.value
+    if(x.disabled)x.checked=false
+    x.parentElement.hidden=x.disabled
+    if(x.checked)names.push(x.nextElementSibling.textContent)
+   })
+   $('#recap').textContent=names.join(' + ')
+ }
+ f.addEventListener('input',sync);f.addEventListener('reset',()=>queueMicrotask(sync));sync()
+}
 if(f)f.onsubmit=async e=>{e.preventDefault();const out=$('#inquiry output'),b=$('#inquiry button'),q=location.pathname==='/quote';b.disabled=true;out.textContent=ar?'جارٍ الإرسال…':'Sending…'
-try{let r=await fetch('/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),type:q?'Quotation':'Contact'})}),msg=await r.text()
+try{let r=await fetch('/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft(),type:q?'Quotation':'Contact'})}),msg=await r.text()
+if(r.status===403){out.textContent=ar?'معاينة فقط. لم يتم إرسال الطلب.':msg;return}
 if(r.ok){out.textContent=ar?'تم استلام طلبك. المرجع '+msg.split(' ').pop():msg;f.reset()}else out.textContent=ar?'تحقق من البيانات وحاول مجدداً.':msg}
 catch{out.textContent=ar?'تعذر الاتصال. حاول مجدداً.':'Connection failed. Please try again.'}finally{b.disabled=false}}
 }

@@ -19,9 +19,9 @@ if(root){
    try{
     const canvas=document.createElement('canvas')
     const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
-    if(!context)return
+    const software=context?null:(await import('./software.mjs')).rasterizer(canvas)
     const {mount}=await import('./villa.mjs')
-    controller=mount({canvas,context,view,pins,controls,reduce,initial:items[selected].dataset.service})
+    controller=mount({canvas,context,software,view,pins,controls,reduce,initial:items[selected].dataset.service})
     view.prepend(canvas)
     view.classList.add('live')
     controls.hidden=false
@@ -33,7 +33,7 @@ if(root){
      root.querySelector('.drag-hint').hidden=true
      pins.forEach(pin=>pin.style.removeProperty('transform'))
     },{once:true})
-   }catch{console.info('Using villa illustration')}
+   }catch(error){console.warn('Using villa illustration',error.message)}
  }
  new IntersectionObserver(([e])=>{
   visible=e.isIntersecting

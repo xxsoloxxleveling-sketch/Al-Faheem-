@@ -59,9 +59,11 @@ export function model(){
  }
  r(bronze,-2.34,3.51,-.21,.38,.32,.38);r(cream,-2.34,3.73,-.21,.68,.12,.68)
  r(black,-.51,4.12,-2,.035,1.64,.035);r(trim,-.51,4.91,-2,.26,.33,.26)
- b(0xfffaf4,-2.7,5.36,-2.88,1.92,.58,.38)
- b(black,-2.7,5.19,-2.672,1.73,.083,.05)
+ b(oak,-2.7,5.25,.75,2.35,1.4,.09)
+ b(0xfffaf4,-2.7,5.13,.97,1.92,.58,.38)
+ b(black,-2.7,4.96,1.175,1.73,.083,.05)
  // Fitted bedroom, paint sample wall and detailed bed
+ b(0xe7b37f,3.6,4.9,-2.91,.78,1.61,.06)
  const paint=new T.Mesh(cube,new T.MeshStandardMaterial({color:0xb96a49}))
  paint.scale.set(4.62,2.63,.08);paint.position.set(2.44,4.67,-3.01);group.add(paint)
  for(let i=0;i<13;i++)b(teak,.29+i*.075,4.65,-2.93,.054,2.63,.1)
@@ -77,10 +79,11 @@ export function model(){
  b(pane,2.47,3.76,2.22,4.61,1,.04)
  b(black,2.47,4.26,2.22,4.65,.045,.07)
  // Electrical workshop and timber staircase
- b(black,-3.42,1.57,-2.95,1.24,1.64,.19)
+ b(teak,-3.42,1.55,-.85,1.72,2.74,.15)
+ b(black,-3.42,1.57,-.7,1.24,1.64,.19)
  for(let row=0;row<3;row++)for(let j=0;j<6;j++){
-   b(cream,-3.87+j*.18,1.1+row*.43,-2.84,.155,.36,.07)
-   b(j%3?black:0xc8102e,-3.87+j*.18,1.1+row*.43,-2.79,.09,.14,.05)
+   b(cream,-3.87+j*.18,1.1+row*.43,-.59,.155,.36,.07)
+   b(j%3?black:0xc8102e,-3.87+j*.18,1.1+row*.43,-.54,.09,.14,.05)
  }
  for(let i=0;i<14;i++){
    b(teak,-1.22,.34+i*.202,1.04-i*.253,1.42,.11,.3)
@@ -105,6 +108,9 @@ export function model(){
    r(teak,x,.64,1.45,.046,.75,.046);r(bronze,x,.97,1.45,.27,.11,.27)
  }
  // Roof plant with animated fan blades
+ for(const z of [-3.33,2.33])b(0x645347,0,6.31,z,10.61,.15,.105)
+ for(const x of [-5.21,5.21])b(0x645347,x,6.31,-.51,.105,.15,5.65)
+ for (const y of [2.88,5.93])b(trim,0,y,2.39,10.62,.044,.053)
  const fans=[]
  b(0xa9a69b,2.8,6.68,-1.24,3.1,.9,1.99)
  for(let i=0;i<24;i++)b(black,1.41+i*.12,6.71,-.239,.071,.68,.026)
@@ -136,11 +142,11 @@ export function model(){
 }
 
 const points={
- 'ac-maintenance':[-2.72,5.32,-1.9],electrical:[-3.5,1.7,-1.1],
- plumbing:[3,1.6,.66],chiller:[2.8,7.28,-1.1],painting:[2.65,4.9,-1.8],renovation:[-.67,2.14,1.22]
+ 'ac-maintenance':[-2.72,5.12,1.27],electrical:[-3.4,1.5,-.45],
+ plumbing:[3,1.6,.66],chiller:[2.8,7.28,-1.1],painting:[2.04,4.4,.2],renovation:[-.7,1.62,1.22]
 }
-export function mount({canvas,context,view,pins,controls,reduce,initial}){
- const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
+export function mount({canvas,context,software,view,pins,controls,reduce,initial}){
+ const renderer=software||new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-9,9,7,-7,.1,80)
  const {group,fans,paint,trim}=model()
  const sun=new T.DirectionalLight(0xffe5bf,2.35),sky=new T.HemisphereLight(0xfff6f2,0xa7b7d5,1.95)
@@ -155,27 +161,39 @@ export function mount({canvas,context,view,pins,controls,reduce,initial}){
  const lights=[[-2,4.97,.1],[2.3,5.2,.2],[-2,2,0],[2.4,2.38,0]].map(v=>{
    const l=new T.PointLight(0xffb961,1.8,6,1.7);l.position.set(...v);scene.add(l);return l
  })
+ const cable=new T.LineBasicMaterial({color:0xffb537}),water=new T.LineBasicMaterial({color:0x26dbff})
+ const overlays={}
+ function trace(key,mat,pts){
+   const line=new T.Line(new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))),mat)
+   line.visible=false;scene.add(line);(overlays[key]??=[]).push(line)
+ }
+ for(let k=0;k<5;k++){
+   const x=-3.44+k*.38
+   trace('ac-maintenance',water,[[x,4.96,1.25],[x,4.64,1.68],[x+(k-2)*.084,4.51,2.35]])
+ }
+ for(const y of [.62,.72,.82])trace('plumbing',water,[[3,1.46,.95],[3,y,.95],[4.52,y,.95],[4.52,.3,2.2]])
+ for(const y of [2.65,2.75])trace('electrical',cable,[[-3.45,2.2,-.49],[-3.45,y,-.49],[-3.45,y,2.36],[2.55,y,2.36]])
  const cold=new T.PointLight(0x79dfff,4,4)
  scene.add(cold)
  const base=new T.Vector3(0,2.97,0),target=base.clone(),look=base.clone()
  const coords=pins.map(b=>({b,v:new T.Vector3(...points[b.dataset.key])}))
  const day=controls.querySelector('[data-day]'),spin=controls.querySelector('[data-rotate]')
- let angle=.33,dest=.33,tilt=.37,tiltGoal=.37,zoom=1,zoomGoal=1
- let live=false,frame=0,prev=0,drag=null,night=false,auto=!reduce,epoch=0,chosen=initial
+ let angle=.33,dest=.33,tilt=.27,tiltGoal=.27,zoom=1,zoomGoal=1
+ let live=false,frame=0,prev=0,drag=null,night=false,auto=!reduce&&!software,epoch=0,chosen=initial
  const screen=new T.Vector3()
  function render(now){
   const delta=Math.min((now-prev)*.001,.08)
   prev=now
-  if(auto)dest=.28+Math.sin((now-epoch)*.00032)*.31
+  if(auto)dest=.20+Math.sin((now-epoch)*.00032)*.31
   const t=reduce?1:1-Math.exp(-delta*5.2)
   angle+=(dest-angle)*t;tilt+=(tiltGoal-tilt)*t;zoom+=(zoomGoal-zoom)*t;look.lerp(target,t)
   camera.position.set(Math.sin(angle)*26,26*Math.tan(tilt),Math.cos(angle)*26).add(look)
   camera.zoom=zoom
   camera.lookAt(look);camera.updateProjectionMatrix();camera.updateMatrixWorld()
-  const moving=!reduce||auto
+  const moving=(!reduce&&!software)||auto
   if(moving)fans.forEach(f=>f.rotation.y+=delta*(chosen==='chiller'?7:1.3))
   cold.intensity=chosen==='ac-maintenance'||chosen==='plumbing'?5+(moving?Math.sin(now*.003):0):0
-  if(chosen==='painting'&&moving)paint.material.color.setHSL(.034+.013*Math.sin(now*.001),.53,.36)
+  if(chosen==='painting')paint.material.color.setHSL(.51+(moving?.06*Math.sin(now*.001):0),.41,.37)
   renderer.render(scene,camera)
   const w=view.clientWidth,h=view.clientHeight
   for(const {b,v} of coords){
@@ -188,8 +206,8 @@ export function mount({canvas,context,view,pins,controls,reduce,initial}){
  function draw(now){
   frame=0
   if(!live)return
-  if(now-prev>31)render(now)
-  if(!reduce||auto)frame=requestAnimationFrame(draw)
+  if(now-prev>(software?55:31)||reduce)render(now)
+  if(auto||(!reduce&&((!software&&['chiller','painting','ac-maintenance','plumbing'].includes(chosen))||Math.abs(dest-angle)+Math.abs(tiltGoal-tilt)+Math.abs(zoom-zoomGoal)+look.distanceTo(target)>.001)))frame=requestAnimationFrame(draw)
  }
  function wake(){if(live&&!frame)frame=requestAnimationFrame(draw)}
  function resize(){
@@ -197,16 +215,17 @@ export function mount({canvas,context,view,pins,controls,reduce,initial}){
    if(!w||!h)return
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
    renderer.setSize(w,h,false)
-   const half=Math.max(6.93,8.68*h/w)
+   const half=Math.max(6.62,8.75*h/w)
    camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right
-   wake()
+   if(live)render(performance.now())
  }
  function rotate(value){auto=value;spin.setAttribute('aria-pressed',String(value));wake()}
  function focus(name){
    chosen=name;rotate(false)
+   for(const [key,lines] of Object.entries(overlays))for(const line of lines)line.visible=key===name
    target.copy(base).lerp(new T.Vector3(...points[name]),.28)
    dest=name==='electrical'?.14:name==='plumbing'?-.18:.25
-   tiltGoal=name==='chiller'?.62:.21
+   tiltGoal=name==='chiller'?.55:.17
    zoomGoal=view.clientWidth<450?1.12:1.25
    cold.position.copy(new T.Vector3(...points[name]))
    trim.color.setHex(name==='electrical'?0xffaa44:0xffcf86)
@@ -214,7 +233,9 @@ export function mount({canvas,context,view,pins,controls,reduce,initial}){
    if(reduce&&live)render(performance.now())
  }
  function reset(){
-  target.copy(base);dest=.33;tiltGoal=.37;zoomGoal=1;chosen='';rotate(false)
+  for(const line of Object.values(overlays).flat())line.visible=false
+  paint.material.color.setHex(0xb96a49);trim.color.setHex(0xffcf86)
+  target.copy(base);dest=.33;tiltGoal=.27;zoomGoal=1;chosen='';rotate(false)
   if(reduce&&live)render(performance.now())
  }
  day.onclick=()=>{

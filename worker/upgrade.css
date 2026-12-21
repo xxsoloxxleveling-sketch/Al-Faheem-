@@ -198,3 +198,26 @@ section[id]{scroll-margin-top:12px}
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .moving{overflow-x:auto}.moving .roll>div[aria-hidden]{display:none}
 }
+.front main{overflow:clip}
+.front .reel-card .reel-nav button:hover{background:none}
+@media(max-width:750px){
+ .front .backdrops img.showing{transform:none}
+ .front .backdrops img{transform:none}
+ .front .backdrops:after{height:clamp(360px,80vw,500px);background:linear-gradient(#020617b5 0%,transparent 30%,#060c18ad 68%,#060c18 100%)}
+ .tour-media:before{inset:-10% -4%}
+}
+.extras{margin:0 0 18px;padding:0;border:none;min-width:0;display:flex;gap:6px;flex-wrap:wrap}
+.extras legend{font-size:14px;font-weight:700;margin-bottom:9px}
+.extras label{position:relative;cursor:pointer;margin:0}
+.extras input{position:absolute;appearance:none;opacity:0;inset:0;cursor:pointer;height:100%;margin:0}
+.extras label span{display:block;border:1px solid #cad5e0;border-radius:9px;padding:11px 13px;font-size:13px}
+.extras label input:checked+span{background:#0b1d31;color:white}
+.extras label input:focus-visible+span{outline:2px solid var(--ruby)}
+.extras label span:before{content:'+ ';color:#db1032}
+.extras label input:checked+span:before{content:'✓ ';color:white}
+#recap{font-weight:bold;font-size:14px;overflow-wrap:anywhere}
+#inquiry small{display:block;margin:5px 0 16px;color:#4a5c70}
+#inquiry input[type=date]{min-width:0;max-width:100%;height:48px;appearance:none}
+#inquiry output{overflow-wrap:anywhere}
+.tour-view.live{border-radius:18px}
+@media(max-width:750px){body:has(.quickbar) .dock{display:none}}

@@ -97,3 +97,34 @@ for(const lang of ['en','ar']){
  assert.ok(!html.includes('data-rate="95"'))
 }
 console.log('3D villa:',instances,'instances, two fans. Both languages passed.')
+for(const lang of ['en','ar']){
+ const html=await (await call('/quote?service=painting&lang='+lang)).text()
+ assert.match(html,/value="Painting" selected/)
+ assert.ok(html.includes('name="preferred"')&&html.includes('name="area"'))
+ assert.equal((html.match(/type="checkbox"/g)||[]).length,6)
+}
+console.log('Quotation controls and primary trade selection passed.')
+
+// Render through the same software path used by browsers without WebGL2.
+const {rasterizer}=await import('../public/software.mjs')
+const T=await import('../public/three.module.min.js')
+const scene=new T.Scene(),sky=new T.HemisphereLight(0xffffff,0x505050,2)
+scene.add(group,sky)
+const camera=new T.OrthographicCamera(-9,9,6.6,-6.6,.1,100)
+camera.position.set(8,10,25)
+camera.lookAt(0,3,0)
+camera.updateMatrixWorld()
+let frame
+const renderer=rasterizer({getContext:()=>({
+ createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+ putImageData:img=>{frame=new Uint32Array(img.data.buffer).slice()}
+})})
+renderer.setSize(300,220)
+renderer.render(scene,camera)
+const daylight=frame
+assert.ok(daylight.filter(Boolean).length>daylight.length*.12)
+sky.intensity=.5
+renderer.render(scene,camera)
+assert.ok(frame.some((pixel,i)=>pixel!==daylight[i]))
+assert.equal(frame.filter(Boolean).length,daylight.filter(Boolean).length)
+console.log('Villa software rendering passed for day and night.')
