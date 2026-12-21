@@ -5,14 +5,15 @@ import assert from 'node:assert/strict'
 if(process.env.VERCEL_ENV==='preview'||process.argv.includes('--local')){
  const {chromium}=await import('playwright-core')
  const {default:binary}=await import('@sparticuz/chromium')
- const browser=await chromium.launch({args:binary.args,executablePath:await binary.executablePath(),headless:true})
- const local=await fixture()
+ const browserArgs=binary.args.filter(arg=>arg!=='--disable-web-security'&&arg!=='--disable-site-isolation-trials'&&!/^--disable-features=.*(?:IsolateOrigins|site-per-process)/i.test(arg))
+ const browser=await chromium.launch({args:browserArgs,executablePath:await binary.executablePath(),headless:true})
+ const local=await fixture({secure:true})
  try{
- const p=await browser.newPage({reducedMotion:'reduce',deviceScaleFactor:.6})
+ const p=await browser.newPage({reducedMotion:'reduce',deviceScaleFactor:.6,ignoreHTTPSErrors:true})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.route('**/*',r=>new URL(r.request().url()).origin===local.origin?r.continue():r.abort())
- p.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),new URL(r.url()).pathname)})
+ p.on('response',r=>{if(r.status()>=400){const req=r.request(),url=new URL(r.url()),sent=req.headers().origin;console.log('HTTP',r.status(),url.pathname);if(req.method()==='POST')console.log('POST origin check:',sent===undefined?'missing':sent===url.origin?'match':'mismatch')}})
  const goto=async path=>{const res=await p.goto(local.origin+path,{waitUntil:'load'});assert.equal(res.status(),200,path);await p.evaluate(()=>document.fonts.ready)}
  p.setDefaultTimeout(6000)
  for(let [width,height] of [[1440,900],[390,844],[820,1180],[1180,820],[844,390],[360,800],[768,1024],[1920,1080],[430,932],[1366,768],[1024,1366]]){
@@ -51,7 +52,7 @@ if(process.env.VERCEL_ENV==='preview'||process.argv.includes('--local')){
  assert.match(await p.locator('.wizard output').innerText(),/AF-1/)
  await goto('/admin')
  await p.locator('form[action="/admin/demo"] button').click()
- await p.waitForSelector('.welcome')
+ await p.waitForSelector('.welcome').catch(async e=>{console.error('Admin demo state',p.url(),'cookie names',JSON.stringify((await p.context().cookies()).map(c=>c.name)),'body',JSON.stringify((await p.locator('body').innerText()).slice(0,220)));throw e})
  await p.locator('[data-go="lead:1"]').first().click()
  await p.waitForSelector('dialog[open]')
  await p.waitForSelector('dialog a[download]')

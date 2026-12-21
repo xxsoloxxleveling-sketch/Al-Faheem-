@@ -159,6 +159,7 @@ body{padding-bottom:calc(67px + env(safe-area-inset-bottom))}
 .quick{position:fixed;inset:auto 0 0;z-index:12;display:flex;padding:8px 4% calc(8px + env(safe-area-inset-bottom));justify-content:space-around;gap:4px;background:#081022fa;backdrop-filter:blur(12px);border-top:1px solid #ffffff20;box-shadow:0 -3px 25px #03102518}
 .quick a{flex:1;padding:13px 3px;text-align:center;font-size:13px;font-weight:700;color:white;border-radius:8px}
 .quick a:last-child{background:var(--wine)}
+body:has(.wizard){padding-bottom:0}body:has(.wizard) .quick{display:none}
 .dock,.inner .dock{bottom:calc(78px + env(safe-area-inset-bottom))}.dock a{display:none!important}
 .briefing,.coverage,.journal,.quotegrid{grid-template-columns:1fr;gap:24px}
 .briefing img{aspect-ratio:1.65}
