@@ -1,0 +1,12 @@
+{
+  "name": "al-faheem-technical-services",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node scripts/test.mjs",
+    "password": "node scripts/password.mjs"
+  },
+  "dependencies": { "@vercel/blob": "^2.0.0" }
+}

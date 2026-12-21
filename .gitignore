@@ -1,1 +1,7 @@
-node_modules/\n.env*\n.vercel/\ndist/\n.local/\n*.log\n.DS_Store\n
+node_modules/
+.env*
+.vercel/
+dist/
+.local/
+*.log
+.DS_Store
