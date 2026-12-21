@@ -3,7 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "rewrites": [{"source": "/:path*", "destination": "/api/index?route=:path*"}],
+  "rewrites": [{"source": "/", "destination": "/api/index"}, {"source": "/:path*", "destination": "/api/index?route=:path*"}],
   "headers": [{"source": "/(.*)", "headers": [
     {"key":"X-Content-Type-Options","value":"nosniff"},
     {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
