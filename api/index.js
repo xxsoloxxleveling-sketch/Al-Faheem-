@@ -1,3 +1,4 @@
+import {preview} from "../lib/preview.js"
 import { handle } from '../dist/app.js'
 import { storage } from '../lib/storage.js'
 import * as blob from '@vercel/blob'
@@ -11,6 +12,7 @@ export default {
         url.pathname = '/' + (url.searchParams.get('route') || '').replace(/^\/+/, '')
       }
       url.searchParams.delete('route')
+      if(process.env.VERCEL_ENV==='preview')return await preview(request,url,handle)
       return await handle(request, url, store, process.env)
     } catch (error) {
       console.error('Request failed',error.name,error.code || error.status || '')

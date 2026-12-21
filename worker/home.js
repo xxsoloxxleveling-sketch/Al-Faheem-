@@ -1,66 +1,50 @@
-
+const chapters= ['intro','services','compare','story','work','plans','estimate','reviews','coverage']
+function tradeImage(x){return x.photo==='/'+x.icon+'.webp'?'/trade'+x.icon+'.webp':src(x.photo)}
 function landing(c,ar,wa,phone){
-const t=(en,arabic)=>ar?arabic:en
-const service=x=>esc(ar?(x.nameAr||['صيانة التكييف','الكهرباء','السباكة','المبرّدات','الدهان','التجديد'][x.icon]||x.name):x.name)
-const quote=(text,extra='')=>`<a class="btn" href="/quote${extra}">${text}${icon(6)}</a>`
-const head=(tag,h)=>`<div class="eyebrow">${tag}</div><h2>${h}</h2>`
-const ac=c.services.find(s=>s.slug==='ac-maintenance')||c.services[0],reno=c.services.find(s=>s.slug==='renovation')||c.services.at(-1)
-
-const audiences=[['Villas','الفلل','Whole-home maintenance and renovations','صيانة شاملة وتجديد المنازل'],['Apartments','الشقق','Repairs, painting and move-out work','إصلاحات ودهان وتجهيز الشقق'],['Offices','المكاتب','Cooling, lighting and fit-outs','تكييف وإضاءة وتجهيز المكاتب'],['Retail spaces','المتاجر','Shop upgrades and routine care','تجديد وصيانة المتاجر']]
-const examples=[['Villa owner','مالك فيلا','The team explained the AC issue clearly and showed me the filters before and after cleaning.','شرح الفريق مشكلة التكييف بوضوح وأراني الفلاتر قبل التنظيف وبعده.'],['Office manager','مدير مكتب','Having one contact for the lights and plumbing made the office refresh much easier.','سهّل التعامل مع فريق واحد للكهرباء والسباكة تجديد مكتبنا.'],['Apartment tenant','مستأجر شقة','We had a tight move-out date. The painters protected the floors and left the rooms tidy.','كان موعد الانتقال قريباً. حافظ الدهانون على الأرضيات وتركوا الغرف مرتبة.'],['Shop owner','صاحب متجر','The quotation separated labour and materials so we could plan the work in stages.','فصل عرض السعر بين العمالة والمواد وتمكنا من تقسيم العمل على مراحل.']]
-const reviews=c.reviews.length?Array.from({length:Math.max(1,Math.ceil(4/c.reviews.length))},()=>c.reviews).flat():examples.map(x=>({name:t(x[0],x[1]),desc:t(x[2],x[3])}))
-const projects=c.projects.length?c.projects:c.services.map(x=>({name:ar?x.nameAr||tradeData[x.icon]?.[0]||x.name:x.name,photo:x.photo,category:ar?x.nameAr||tradeData[x.icon]?.[0]||x.name:x.name,desc:t(x.desc,x.descAr||tradeData[x.icon]?.[1]||x.desc)}))
-const cat=[...new Set(projects.map(x=>x.category).filter(Boolean))]
-const pairs=c.comparisons.length?c.comparisons:[{name:t('Living room renovation','تجديد غرفة المعيشة'),before:'/before0.webp',after:'/after0.webp'},{name:t('AC filter cleaning','تنظيف فلتر المكيف'),before:'/before1.webp',after:'/after1.webp'}]
-const plans=c.plans.map(v=>[esc(v.name),esc(v.nameAr||v.name),esc(v.visits),esc(v.desc),esc(v.descAr||v.desc)])
-const sample=t('Illustrative examples','أمثلة توضيحية')
-const group=(v)=>`<div class="roll"><div>${v}</div><div aria-hidden="true">${v}</div></div>`
-const slides=[
-  {photo:src(c.hero),title:service(ac),link:url(ac),icon:ac.icon,tag:t('Featured service','خدمة مميزة')},
-  {photo:src(c.interior),title:service(reno),link:url(reno),icon:reno.icon,tag:t('Featured service','خدمة مميزة')},
-  {photo:src(c.crew),title:t('Meet Al Faheem','تعرّف على الفهيم'),link:'/about',icon:5,tag:t('Our team','فريقنا')}
-]
-const serviceCard=x=>{
-  const photo=x.photo==='/'+x.icon+'.webp'?'/scene'+x.icon+'.webp':src(x.photo)
-  const description=ar?x.descAr||tradeData[x.icon]?.[1]||x.desc:x.desc
-  return `<a class="specialty" href="${url(x)}"><div><img src="${photo}" loading="lazy" alt="">${icon(x.icon)}</div>
-  <h3>${service(x)} ${icon(6)}</h3><p>${esc(description)}</p>${x.price?'<b>'+esc(x.price)+'</b>':''}</a>`
+const t=(a,b)=>ar?b:a
+const service=x=>esc(ar?x.nameAr||tradeData[x.icon]?.[0]||x.name:x.name)
+const head=(a,b)=>`<div class="eyebrow">${a}</div><h2>${b}</h2>`
+const quote=(label,params='')=>`<a class="btn" href="/quote${params}">${label} ${icon(6)}</a>`
+const slides=[[src(c.hero),t('Home renovation','تجديد المنزل'),'/services/renovation',5],['/hero.webp',t('AC maintenance','صيانة التكييف'),'/services/ac-maintenance',0],[src(c.crew),t('Meet our team','فريقنا'),'/about',5]]
+const hero=`<div id="top"></div><div class="showreel"><div class="backdrops">${slides.map(([photo],i)=>`<img class="${i?'':'showing'}" src="${photo}" alt="" fetchpriority="${i?'low':'high'}">`).join('')}</div>
+<div class="wrap frame"><div class="pitch"><div class="eyebrow">${t('Property services','خدمات العقارات')} <span>/</span> ${esc(ar&&c.area==='Dubai, UAE'?'دبي، الإمارات':c.area)}</div>
+<h1>${esc(t(c.title,c.titleAr||'عقارك.'))} <strong>${esc(t(c.accent,c.accentAr||'خبرتنا.'))}</strong></h1>
+<p>${esc(t(c.intro,c.introAr||'صيانة التكييف والكهرباء والسباكة وتجديد المنازل والشركات في دبي.'))}</p>
+<div class="line">${quote(t('Get a free quote','عرض سعر مجاني'))}<a class="btn outline" href="#expertise">${t('Explore services','استكشف الخدمات')} ${icon(6)}</a></div></div>
+<div class="slidefoot"><div class="minis">${slides.map(([photo,label],i)=>`<button data-slide="${i}" aria-label="${label}" aria-pressed="${!i}"><img src="${photo}" alt=""></button>`).join('')}<button id="reel-stop" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path/></svg></button></div>
+<div class="reel-card">${slides.map(([,title,href,k],i)=>`<a class="reel-link" href="${!href.startsWith('/services/')||c.services.some(s=>url(s)===href)?href:'/services'}" ${i?'hidden':''}><i>${icon(k)}</i><span><small>0${i+1} &nbsp; / &nbsp; 03</small>${title}</span>${icon(6)}</a>`).join('')}</div></div></div></div>
+<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[4,'Property types','أنواع العقارات'],[c.plans.length,'Care plans','خطط صيانة'],[1,'Dedicated team','فريق واحد']].map(([n,a,b])=>`<div><b data-num="${n}">${String(n).padStart(2,'0')}</b><span>${t(a,b)}</span></div>`).join('')}</div>`
+const sections={}
+sections.intro=`<div class="ivory"><section class="wrap briefing"><div>${head(t('About Al Faheem','عن الفهيم'),t('One team for every room.','فريق واحد لكل غرفة.'))}<p>${esc(t(c.about,c.aboutAr||'ننسق أعمال الصيانة والتجديد للمنازل والمكاتب والمتاجر في دبي.'))}</p><a class="link" href="/about">${t('Meet the team','تعرّف على الفريق')} ↗</a></div><img src="${src(c.interior)}" loading="lazy" alt=""></section></div>`
+const issues=[['My AC isn’t cooling','المكيف لا يبرد'],['A breaker keeps tripping','القاطع يفصل باستمرار'],['I have a water leak','لديّ تسرب مياه'],['My chiller needs servicing','صيانة المبرد'],['I need fresh paint','أحتاج إلى طلاء'],['I want to renovate','أرغب بالتجديد']]
+sections.services=`<section class="wrap" id="expertise"><div class="row"><div>${head(t('Our expertise','خبراتنا'),t('How can we help?','كيف يمكننا مساعدتك؟'))}</div><a class="link" href="/services">${t('Explore the villa','استكشف الفيلا')} ↗</a></div>
+${activeOffer(c)?'<p class="promo">'+esc(c.offer)+'</p>':''}
+<div class="wings">${c.services.map((x,i)=>`<article class="wing" data-open="${i===0}"><img loading="lazy" src="${tradeImage(x)}" alt=""><button aria-expanded="${i===0}"><small>${String(i+1).padStart(2,'0')}</small><span>${service(x)}</span></button><div ${i?'inert':''}><h3>${service(x)}</h3><p>${esc(t(x.desc,x.descAr||tradeData[x.icon]?.[1]||x.desc))}</p><a href="${url(x)}">${t('View service','تفاصيل الخدمة')} ↗</a> ${quote(t('Quote','عرض'),'?service='+encodeURIComponent(x.slug))}</div></article>`).join('')}</div>
+<div class="finder"><div><h3>${t('What’s happening?','ما هي المشكلة؟')}</h3><p>${t('Pick a problem to start a request.','اختر المشكلة لبدء الطلب.')}</p></div><div class="line">${c.services.map(x=>{let issue=t(...issues[x.icon]);return `<a href="/quote?service=${encodeURIComponent(x.slug)}&amp;details=${encodeURIComponent(issue)}">${issue} ↗</a>`}).join('')}<a href="/quote?plan=Custom">${t('Routine care','صيانة دورية')} ↗</a></div></div></section>`
+const pairs=c.comparisons.length?c.comparisons:[{name:t('Living room renovation','تجديد غرفة المعيشة'),before:'/before0.webp',after:'/after0.webp'},{name:t('AC filter cleaning','تنظيف فلتر التكييف'),before:'/before1.webp',after:'/after1.webp'}]
+sections.compare=`<div class="ivory"><section class="wrap" id="transform"><div class="row"><div>${head(t('Before & after','قبل وبعد'),t('See the difference','شاهد الفرق'))}</div><div class="line">${pairs.map((p,i)=>`<button data-pair="${i}" aria-pressed="${!i}">${esc(p.name)}</button>`).join('')}</div></div>
+<p>${c.comparisons.length?'':t('Illustrative examples · ','أمثلة توضيحية · ')}${t('Drag to compare','اسحب للمقارنة')}</p>${pairs.map((p,i)=>`<div class="compare" dir="ltr" ${i?'hidden':''}><img loading="lazy" src="${src(p.after)}" alt=""><img loading="lazy" class="original" src="${src(p.before)}" alt=""><span>${t('Before','قبل')}</span><span>${t('After','بعد')}</span><i></i><input aria-label="${esc(p.name)}" type="range" value="50" oninput="this.parentNode.style.setProperty('--pos',this.value+'%')"></div>`).join('')}</section></div>`
+const story=[['/hero.webp','Find the cause','تحديد السبب','Tell us what changed, from a warm room to a new noise. We can arrange a closer look.','أخبرنا بالمشكلة لنرتب الفحص.'],['/trade1.webp','Plan the work','تخطيط العمل','Review the tasks, labour and materials before you approve the quote.','راجع الأعمال والمواد قبل الموافقة.'],[src(c.interior),'Protect the finishes','حماية التشطيبات','Discuss access, surfaces and furniture before work starts.','حدد كيفية حماية الأسطح والأثاث.'],[src(c.crew),'Coordinate the visit','تنسيق الزيارة','Choose a preferred time and tell us about building access or permits.','حدد وقتك المفضل وتصاريح الدخول.'],[src(c.hero),'Walk through together','مراجعة العمل','Check the result with the team and ask about ongoing care.','راجع النتيجة مع الفريق واستفسر عن الصيانة.']]
+sections.story=`<section class="wrap journal"><div class="storypic">${story.map(([p],i)=>`<img class="${i?'':'current'}" src="${p}" alt="" loading="lazy">`).join('')}</div><div>${head(t('Why Al Faheem','لماذا الفهيم'),t('From first call to handover','من الاتصال حتى التسليم'))}${story.map(([,a,b,d,r],i)=>`<article data-story="${i}"><small>0${i+1} / 05</small><h3>${t(a,b)}</h3><p>${t(d,r)}</p></article>`).join('')}</div></section>`
+if(c.projects.length)sections.work=`<section class="wrap" id="work">${head(t('Our work','أعمالنا'),t('Selected projects','مشاريع مختارة'))}<div class="galleryrail">${c.projects.map((x,i)=>`<a href="/projects/${projectID(x,i)}"><img loading="lazy" src="${src(x.photo)}" alt=""><h3>${esc(x.name)} ↗</h3>${esc(x.location)}</a>`).join('')}</div></section>`
+sections.plans=`<div class="ivory"><section class="wrap" id="plans">${head(t('Planned care','الصيانة الدورية'),t('Annual maintenance plans','خطط الصيانة السنوية'))}<p>${t('Suggested schedules. We confirm visits, scope and pricing in your quotation.','نؤكد عدد الزيارات والأعمال والأسعار في عرض السعر.')}</p>
+<div class="grid">${c.plans.map((x,i)=>`<article><button class="metal m${i}" aria-pressed="false"><span>AL FAHEEM &nbsp; / &nbsp; 0${i+1}</span><b>${esc(t(x.name,x.nameAr||x.name))}</b><strong>${esc(t(x.desc,x.descAr||x.desc))}</strong><span>${esc(x.visits)} ${t('visits per year','زيارة سنوية')} &nbsp; ↻</span></button>${quote(t('Request plan','اطلب الخطة'),'?plan='+encodeURIComponent(x.name))}</article>`).join('')}</div>
+<details><summary>${t('Compare plans','مقارنة الخطط')}</summary>${c.plans.map(x=>`<p>${esc(t(x.name,x.nameAr||x.name))} · ${esc(x.visits)} × ${esc(t(x.desc,x.descAr||x.desc))}</p>`).join('')}${quote(t('Build a custom plan','خطة مخصصة'),'?plan=Custom')}</details></section></div>`
+let rated=c.services.filter(x=>Number(x.rate)>0)
+if(rated.length)sections.estimate=estimateUI({...c,services:rated},t,service)
+if(c.reviews.length){
+let group=rows=>{let v=rows.map(r=>`<article dir="${ar?'rtl':'ltr'}"><b>${'★'.repeat(Math.min(5,+r.stars||5))}</b><p>“${esc(r.desc)}”</p><strong>${esc(r.name)}</strong></article>`).join('');return `<div class="roll"><div>${v}</div><div aria-hidden="true">${v}</div></div>`}
+sections.reviews=`<section class="wrap" id="reviews"><div class="row"><h2>${t('What our clients say','آراء عملائنا')}</h2><button id="pause">${t('Pause','إيقاف')}</button></div></section><div class="moving" dir="ltr">${group(c.reviews)}${c.reviews.length>2?group([...c.reviews].reverse()):''}</div>`}
+sections.coverage=coverage(c,t)
+return hero+sectionOrder(c).map(k=>sections[k]||'').join('')+`<div class="banner bottom"><div class="wrap row"><div><h2>${t('Tell us about your property.','أخبرنا عن عقارك.')}</h2><p>${t('Choose the work you need and a preferred visit time.','اختر الخدمة ووقت الزيارة.')}</p></div>${quote(t('Start a request','ابدأ الطلب'))}</div></div>
+<div class="dock"><button id="up" hidden aria-label="Back to top" onclick="window.scrollTo(0,0)">↑</button>${phone?`<a href="tel:+${phone}" aria-label="Call">☎</a>`:''}${wa?`<a href="https://wa.me/${wa}" aria-label="WhatsApp">${icon(9)}</a>`:''}</div><script>(${interact.toString()})(${ar})</script>`
 }
-return `<div id="top"></div><div class="showreel" aria-label="${t('Highlights','أبرز الخدمات')}">
-<div class="backdrops" aria-hidden="true">${slides.map((slide,i)=>`<img class="${i?'':'showing'}" src="${slide.photo}" alt="" fetchpriority="${i?'low':'high'}">`).join('')}</div>
-<div class="wrap frame">
-<div class="pitch">
-<div class="eyebrow">${t('Technical services','خدمات فنية')} <span>/</span> ${esc(ar&&c.area==='Dubai, UAE'?'دبي، الإمارات':c.area)}</div>
-<h1>${t(esc(c.title),esc(c.titleAr)||'عناية متخصصة')} <strong>${t(esc(c.accent),esc(c.accentAr)||'لعقارك.')}</strong></h1>
-<p>${t(esc(c.intro),esc(c.introAr)||'خدمات التكييف والكهرباء والسباكة والتجديد للمنازل والشركات في دبي.')}</p>
-<div class="line">${quote(t('Get a Free Quote','عرض سعر مجاني'))}<a href="#expertise" class="btn outline">${t('Our Services','خدماتنا')} ${icon(6)}</a></div>
-</div>
-<div class="reel-card">
-${slides.map((slide,i)=>`<a class="reel-link" href="${slide.link}" ${i?'hidden':''}><i>${icon(slide.icon)}</i><span><small>${slide.tag}</small>${slide.title}</span>${icon(6)}</a>`).join('')}
-<div class="reel-nav">
-${slides.map((slide,i)=>`<button data-slide="${i}" aria-label="${slide.title}" aria-pressed="${!i}"></button>`).join('')}
-<button id="reel-stop" aria-label="${t('Pause slideshow','إيقاف العرض')}"><svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button>
-<button data-shift="-1" aria-label="${t('Previous slide','السابق')}">${icon(6)}</button><button data-shift="1" aria-label="${t('Next slide','التالي')}">${icon(6)}</button>
-</div></div></div></div>
-<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[audiences.length,'Property types','أنواع العقارات'],[plans.length,'Care plans','خطط للصيانة'],[1,'Dedicated team','فريق واحد']].map(([num,en,arab])=>`<div><b data-num="${num}">${String(num).padStart(2,'0')}</b><span>${t(en,arab)}</span></div>`).join('')}</div>
-<section class="wrap" id="expertise">
-<div class="row"><div>${head(t('Our services','خدماتنا'),t('How can we help?','كيف يمكننا مساعدتك؟'))}</div><a class="link" href="/services">${t('Explore the villa','استكشف الفيلا')} ${icon(6)}</a></div>
-${c.offer?'<p class="promo">'+esc(c.offer)+'</p>':''}
-<div class="grid">${c.services.map(serviceCard).join('')}</div></section>
-<div class="pale"><section class="wrap" id="transform">${head(t('Before & after','قبل وبعد'),t('See the difference','شاهد الفرق'))}<p>${!c.comparisons.length?sample+' · ':''}${t('Drag the handle to compare.','اسحب المقبض للمقارنة.')}</p><div class="pair">${pairs.map(pair=>`<article><div class="compare" dir="ltr"><img loading="lazy" src="${src(pair.after)}" alt="${t('After','بعد')}"><img loading="lazy" class="original" src="${src(pair.before)}" alt="${t('Before','قبل')}"><span>${t('Before','قبل')}</span><span>${t('After','بعد')}</span><i></i><input type="range" min="0" max="100" value="50" aria-label="${esc(pair.name)}" oninput="this.parentNode.style.setProperty('--pos',this.value+'%')"></div><h3>${esc(pair.name)}</h3></article>`).join('')}</div></section></div>
-<section class="wrap clients">${head(t('Who we serve','من نخدم'),t('Care for every kind of space','عناية بكل مساحة'))}<div class="four">${audiences.map(([e,a,d,b],i)=>`<a href="/quote?property=${encodeURIComponent(e)}"><small>0${i+1} &nbsp; /</small><h3>${t(e,a)} ↗</h3><p>${t(d,b)}</p></a>`).join('')}</div></section>
-<div class="pale"><section class="wrap">${head(t('How it works','خطوات العمل'),t('From request to handover','من الطلب إلى التسليم'))}<div class="four steps">${[['Tell us what you need','أرسل طلبك'],['Review the quote','راجع عرض السعر'],['Schedule the work','حدّد الموعد'],['Check the result','استلم العمل']].map((x,i)=>`<div><b>0${i+1}</b><h3>${t(...x)}</h3></div>`).join('')}</div></section></div>
-<section class="wrap" id="plans">${head(t('Planned care','العناية الدورية'),t('Annual maintenance plans','خطط صيانة سنوية'))}<p>${t('Suggested schedules. Your quotation confirms the scope, visits and price.','مواعيد مقترحة. يؤكد عرض السعر نطاق العمل والزيارات والتكلفة.')}</p><div class="grid">${plans.map(([e,a,n,d,b],i)=>`<article class="plan ${i===1?'dark':''}"><h3>${t(e,a)}</h3><p>${t(d,b)}</p><b>${n}</b> ${t('visits per year','زيارات سنوياً')}<hr>${quote(t('Request plan','اطلب الخطة'),'?plan='+encodeURIComponent(c.plans[i].name))}</article>`).join('')}</div></section>
-<section class="wrap" id="work">${head(t('Our portfolio','أعمالنا'),c.projects.length?t('Recent projects','أحدث المشاريع'):t('Service gallery','معرض الخدمات'))}${c.projects.length?'':'<p>'+sample+'</p>'}<div class="line filters"><button aria-pressed="true" data-filter="">${t('All','الكل')}</button>${cat.map(x=>`<button aria-pressed="false" data-filter="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="grid portfolio">${projects.map(x=>`<button data-cat="${esc(x.category)}" data-info="${esc(x.desc)}"><img loading="lazy" src="${src(x.photo)}" alt="${esc(x.name)}"><span>${esc(x.name)} &nbsp; ↗</span></button>`).join('')}</div><dialog><button aria-label="Close" onclick="this.parentNode.close()">×</button><img alt=""><h3></h3><p></p></dialog></section>
-${estimateUI(c,t,service)}
-<section class="wrap" id="reviews"><div class="row"><div>${head(t('Customer reviews','آراء العملاء'),t('What our clients say','ماذا يقول عملاؤنا'))}</div><button class="dark" id="pause">${t('Pause','إيقاف')}</button></div>${c.reviews.length?'':'<p>'+t('Sample reviews for layout preview','آراء تجريبية لمعاينة التصميم')+'</p>'}</section>
-<div class="moving" dir="ltr">${group(reviews.map(r=>`<article dir="${ar?'rtl':'ltr'}"><b>${'★'.repeat([1,2,3,4,5].includes(+r.stars)?+r.stars:5)}</b><p>“${esc(r.desc)}”</p><strong>${esc(r.name)}</strong></article>`).join(''))}</div>
-<div class="tape end">${group((c.brands?c.brands.split('|'):c.services.map(service)).map(x=>'<span>✦ &nbsp; '+esc(x)+'</span>').join(''))}</div>
-<div class="banner bottom"><div class="wrap row"><div><h2>${t('Ready to start your project?','جاهز لبدء مشروعك؟')}</h2><p>${t('Send us your requirements for a free quotation.','أرسل احتياجاتك للحصول على عرض سعر مجاني.')}</p></div><div class="line">${quote(t('Free Quote','عرض مجاني'))}<a class="btn outline" href="/contact">${t('Contact us','تواصل معنا')}</a></div></div></div>
-<div class="dock"><button id="up" class="dark" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>${phone?`<a href="tel:+${phone}" aria-label="Call">☎</a>`:''}${wa?`<a href="https://wa.me/${wa}" aria-label="WhatsApp">${icon(9)}</a>`:''}</div>
-<script>(${interact.toString()})(${ar})</script>`
-}
-
+function activeOffer(c){let d=new Date(Date.now()+14400000).toISOString().slice(0,10);return c.offer&&(!c.offerFrom||d>=c.offerFrom)&&(!c.offerTo||d<=c.offerTo)}
+function sectionOrder(c){return [...new Set([...c.layout.split('|'),...chapters])].filter(x=>chapters.includes(x)&&!c.hidden.split('|').includes(x))}
+function projectID(x,i){return x.id||'project-'+(i+1)}
+function coverage(c,t){
+const areas=c.areas.split('|').map(a=>a.trim()).filter(Boolean)
+return `<section class="wrap coverage" id="coverage"><div><div class="eyebrow">${t('Service area','منطقة الخدمة')}</div><h2>${esc(c.area)}</h2><p>${t('Choose your community or send your location so we can confirm coverage.','اختر منطقتك أو أرسل موقعك لتأكيد الخدمة.')}</p><input type="search" aria-label="Community" placeholder="${t('Find your community','ابحث عن منطقتك')}" list="areas" maxlength="90"><datalist id="areas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist><div class="line">${areas.map(a=>`<button>${esc(a)}</button>`).join('')}</div><a class="btn" href="/quote">${t('Request a visit','طلب زيارة')} ↗</a></div><iframe title="${t('Coverage map','خريطة التغطية')}" height="370" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(c.area)}&amp;z=10&amp;output=embed"></iframe></section>`}
 
 function estimateUI(c,t,service){
 return `<div class="dark" id="estimate"><section class="wrap split"><div>${(''+'<div class="eyebrow">'+t('Cost estimator','حاسبة التكلفة')+'</div>')}<h2>${t('Plan your budget','خطط لميزانيتك')}</h2><p>${t('Choose a service, property and quantity for a rough budget. We confirm the final price after reviewing your request.','اختر الخدمة ونوع العقار والكمية لتقدير التكلفة. نؤكد السعر النهائي بعد مراجعة طلبك.')}</p><a class="btn outline" id="request" href="/quote">${t('Request exact quote','طلب عرض دقيق')} ${icon(6)}</a></div>
@@ -105,8 +89,9 @@ addEventListener('scroll',progress,{passive:true});progress()
 const io=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(!isIntersecting)return;io.unobserve(target);let start=performance.now();function tick(now){let pct=Math.min(1,(now-start)/1300);target.textContent=String(Math.round(Number(target.dataset.num)*(1-(1-pct)**2))).padStart(2,'0');if(pct<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}))
 if(!reduced)all('[data-num]').forEach(el=>io.observe(el))
 let paused=reduced
-function play(){document.querySelector('.moving .roll').style.animationPlayState=paused?'paused':'running';$('pause').textContent=paused?t('Play','تشغيل'):t('Pause','إيقاف')}
-$('pause').onclick=()=>{paused=!paused;play()};play()
+function play(){all('.moving .roll').forEach(el=>el.style.animationPlayState=paused?'paused':'running');$('pause').textContent=paused?t('Play','تشغيل'):t('Pause','إيقاف')}
+if($('pause')){$('pause').onclick=()=>{paused=!paused;play()};play()}
+if(!$('job'))return
 all('[data-filter]').forEach(btn=>btn.onclick=()=>{all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));all('[data-cat]').forEach(el=>el.hidden=!!btn.dataset.filter&&el.dataset.cat!==btn.dataset.filter)})
 let modal=document.querySelector('dialog')
 all('[data-cat]').forEach(b=>b.onclick=()=>{modal.querySelector('img').src=b.querySelector('img').src;modal.querySelector('h3').textContent=b.querySelector('img').alt;modal.querySelector('p').textContent=b.dataset.info;modal.showModal()})
@@ -119,7 +104,7 @@ $('units').textContent=t('Quantity','الكمية')+' · '+qty+' '+t(unit+(qty>1
 $('result').textContent='AED '+lo.toLocaleString('en')+' – '+hi.toLocaleString('en')
 $('disclaimer').textContent=demo==='true'?t('Sample rates only. This is not a quotation.','أسعار توضيحية فقط وليست عرض سعر.'):t('Indicative range only.','تقدير أولي فقط.')
 report=[demo==='true'?'SAMPLE RATES  /  FOR ILLUSTRATION ONLY':'BUDGET ESTIMATE',name,property,qty+' '+unit+(qty>1&&unit!=='sqm'?'s':''),'Materials: '+(material?'included':'excluded'),'AED '+lo+' - '+hi,'Subject to inspection. Not a binding quotation.']
-$('request').href='/quote?service='+encodeURIComponent(job.value)+'&details='+encodeURIComponent(report.slice(0,6).join(' / '))}
+$('request').href='/quote?service='+encodeURIComponent(job.value)+'&details='+encodeURIComponent(report.slice(0,6).join(' / '))+(ar?'&lang=ar':'')}
 for(let id of ['job','qty','property','material'])$(id).oninput=()=>calc(id==='job')
 calc(true)
 $('pdf').onclick=()=>{
@@ -136,7 +121,7 @@ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([pdf
 function footerExtras(c,ar){
 const t=(a,b)=>ar?b:a
 return `<div class="footgrid"><div><h3>${t('Our services','خدماتنا')}</h3>${c.services.map(x=>`<a href="${url(x)}">${esc(ar?x.nameAr||['صيانة التكييف','الكهرباء','السباكة','المبرّدات','الدهان','التجديد'][x.icon]||x.name:x.name)}</a>`).join('')}</div>
-<div><h3>${t('Quick links','روابط سريعة')}</h3>${[['plans','Care plans','الخطط'],['transform','Before & after','قبل وبعد'],['work','Gallery','المعرض'],['estimate','Cost estimator','تقدير التكلفة'],['reviews','Reviews','الآراء']].map(([id,a,b])=>`<a href="#${id}">${t(a,b)}</a>`).join('')}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</div>
+<div><h3>${t('Quick links','روابط سريعة')}</h3>${[['plans','Care plans','الخطط'],['transform','Before & after','قبل وبعد'],['work','Gallery','المعرض'],['estimate','Cost estimator','تقدير التكلفة'],['reviews','Reviews','الآراء'],['coverage','Service area','منطقة الخدمة']].filter(([id])=>sectionOrder(c).includes(id==='transform'?'compare':id)&&(id!=='work'||c.projects.length)&&(id!=='reviews'||c.reviews.length)&&(id!=='estimate'||c.services.some(x=>+x.rate>0))).map(([id,a,b])=>`<a href="#${id}">${t(a,b)}</a>`).join('')}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</div>
 <form id="news"><h3>${t('Project updates','أخبار المشاريع')}</h3><p>${t('Sign up for occasional project news and offers by email.','اشترك لتلقي أخبار المشاريع والعروض عبر البريد الإلكتروني.')}</p><input aria-label="Email" type="email" autocomplete="email" required placeholder="${t('Email address','البريد الإلكتروني')}"><button>${t('Subscribe','اشترك')} →</button><output aria-live="polite"></output></form></div>
 <script>document.querySelector('#news').onsubmit=async function(e){e.preventDefault();let b=this.querySelector('button'),out=this.querySelector('output');b.disabled=true;try{const r=await fetch('/newsletter',{method:'POST',body:JSON.stringify({email:this.querySelector('input').value})});if(!r.ok)throw Error();this.reset();out.textContent='${t('Thank you for signing up.','شكراً لاشتراكك.') }'}catch{out.textContent='${t('Please check your email and try again.','تحقق من بريدك وحاول مجدداً.') }'}finally{b.disabled=false}}</script>`}
 

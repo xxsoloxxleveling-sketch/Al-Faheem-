@@ -1,8 +1,8 @@
 
-const defaults={revision:'',crew:'/crew.webp',interior:'/interior.webp',skyline:'/dubai.webp',titleAr:'',accentAr:'',introAr:'',aboutAr:'',
+const defaults={layout:'',hidden:'',offerFrom:'',offerTo:'',areas:'',maintenance:false,revision:'',crew:'/crew.webp',interior:'/interior.webp',skyline:'/dubai.webp',titleAr:'',accentAr:'',introAr:'',aboutAr:'',
 plans:[{name:'Bronze',nameAr:'برونزية',visits:'2',desc:'Seasonal AC service',descAr:'صيانة موسمية للتكييف'},{name:'Silver',nameAr:'فضية',visits:'4',desc:'AC and plumbing checks',descAr:'فحص التكييف والسباكة'},{name:'Gold',nameAr:'ذهبية',visits:'6',desc:'Multi-trade maintenance',descAr:'صيانة متعددة التخصصات'}],
 brands:'',comparisons:[],reviews:[],
-title:"Expert care for",accent:"your property.",intro:"AC, electrical, plumbing and renovation services for homes and businesses across Dubai.",area:"Dubai, UAE",hero:"/hero.webp",phone:"",whatsapp:"",email:"",map:"",analytics:"",verification:"",offer:"",
+title:"Your property.",accent:"Our expertise.",intro:"AC, electrical, plumbing and renovation services for homes and businesses across Dubai.",area:"Dubai, UAE",hero:"/residence.webp",phone:"",whatsapp:"",email:"",map:"",analytics:"",verification:"",offer:"",
 about:"Al Faheem Technical Services brings six trades together for property owners, tenants and facilities teams in Dubai. From a leaking tap to a full apartment renovation, you can discuss the work with one team and request an itemised quotation.",
 services:[
 ["AC Maintenance","ac-maintenance","Keep rooms cool and airflow consistent with routine servicing and fault checks.","Filter and coil cleaning|Drain line inspection|Cooling and airflow tests"],
@@ -22,7 +22,7 @@ const paths=[
 'M4 12h16m-6-6 6 6-6 6','M3 6h18M3 12h18M3 18h18','M5 12l4 4L19 6','M5 18a9 9 0 1 1 3 2l-5 1zM9 8q0 6 7 8l1-2-3-1-1 1-3-3 1-1-1-3z']
 const icon=i=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="${paths[i]||paths[5]}"/></svg>`
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
-const src=v=>/^\/((?:hero|crew|interior|dubai)\.webp|(?:after|before)[01]\.webp|\d\.webp|media\/[a-f\d-]+)$/.test(v)?v:'/hero.webp'
+const src=v=>/^\/((?:residence|hero|crew|interior|dubai)\.webp|(?:after|before)[01]\.webp|\d\.webp|media\/[a-f\d-]+)$/.test(v)?v:'/hero.webp'
 const url=s=>'/services/'+encodeURIComponent(s.slug)
 const logo=`<a class="logo" href="/"><svg width="49" height="48" viewBox="0 0 52 48"><path fill="#ff652c" d="M1 43 21 4h10L11 43Z"/><path fill="currentColor" d="M34 4h18l-4 8H30zm-7 14h19l-4 8H23zm1 12h9l-6.5 13H21z"/></svg><span>AL FAHEEM<small>TECHNICAL SERVICES</small></span></a>`
 const css=`
@@ -37,23 +37,25 @@ section.wrap{padding:84px 0}.pale{background:#f1f5f9}.grid,.split{display:grid;g
 function page(c,path,u,admin,leads){
 const nav=[['/','Home'],['/about','About Us'],['/services','Services'],['/projects','Projects'],['/contact','Contact']]
 const s=c.services.find(x=>url(x)===path),q=path==='/quote',current=nav.find(([p])=>p===path)
-if(!current&&!s&&!q&&path!='/admin')return new Response('Page not found',{status:404})
-const title=s?s.name+' Services':q?'Free Quotation':current?.[1]||'Dashboard',home=path==='/'
+const project=c.projects.find((x,i)=>path==='/projects/'+projectID(x,i)),missing=!project&&!current&&!s&&!q&&path!='/admin'
+const title=project?project.name:missing?'404':s?s.name+' Services':q?'Free Quotation':current?.[1]||'Dashboard',home=path==='/'
 const btn=(href,text,cls='')=>`<a class="btn ${cls}" href="${esc(href)}">${esc(text)}${icon(6)}</a>`
 const quote=btn('/quote','Get a Free Quote'),phone=c.phone.replace(/\D/g,''),wa=c.whatsapp.replace(/\D/g,'')
 let content=''
 const member=path==='/admin'
 const ar=!member&&u.searchParams.get('lang')==='ar'
 if(ar)nav.forEach((a,i)=>a[1]=['الرئيسية','من نحن','الخدمات','المشاريع','اتصل بنا'][i])
-if(home)content=landing(c,ar,wa,phone)
+if(missing)content=`<section class="wrap lost"><div class="eyebrow">404 / Al Faheem</div><h1>${ar?'الصفحة غير موجودة':'Page not found'}</h1>${btn('/',ar?'الرئيسية':'Back home')}</section>`
+else if(project)content=caseView(project,ar)
+else if(home)content=landing(c,ar,wa,phone)
 else content=secondary(c,path,u,s,ar,phone,wa)
 const alt=new URL(u);if(ar)alt.searchParams.delete('lang');else alt.searchParams.set('lang','ar')
 const ga=/^G-[A-Z0-9]+$/.test(c.analytics)&&!admin?c.analytics:''
-let markup=`<!DOCTYPE html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(home?'Property Maintenance & Technical Services':title)} in ${esc(c.area)} | Al Faheem Technical Services</title><meta name="description" content="${esc(s?.desc||(home?c.intro:title+' — '+(path==='/about'?c.about:c.intro)).slice(0,160))}"><link rel="canonical" href="${esc(u.origin+path)}"><meta name="google-site-verification" content="${esc(c.verification)}">${ga?`<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}')</script>`:''}<style>${css}${member?'':(homeCss+(home?'':pageCss)+brandCss).replaceAll('/dubai.webp',src(c.skyline))}</style></head><body class="${home?'front':member?'':'inner'}"><header><div class="wrap row">${logo}<nav id="nav">${nav.map(([p,n])=>`<a href="${p}" class="${(s?'/services':path)===p?'active':''}">${n}</a>`).join('')}</nav>${!member?`<a class="lang" href="${esc(alt.pathname+alt.search)}">${ar?'EN':'العربية'}</a>`:''}${btn('/quote',ar?'عرض مجاني':'Free Quote')}<button class="menu" aria-label="Toggle navigation" onclick="this.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))">${icon(7)}</button></div></header><main>${content}</main>
+let markup=`<!DOCTYPE html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(home?'Property Maintenance & Technical Services':title)} in ${esc(c.area)} | Al Faheem Technical Services</title><meta name="description" content="${esc(s?.desc||(home?c.intro:title+' — '+(path==='/about'?c.about:c.intro)).slice(0,160))}"><link rel="canonical" href="${esc(u.origin+path+(ar?'?lang=ar':''))}"><meta property="og:image" content="${esc(u.origin+src(project?.photo||s?.photo||c.hero))}"><meta property="og:title" content="${esc(home?'Al Faheem Technical Services':title+' | Al Faheem')}"><meta name="theme-color" content="#060d1e"><link rel="icon" href="/af.svg"><link rel="manifest" href="/app.webmanifest"><script defer src="/studio.js"></script><meta name="google-site-verification" content="${esc(c.verification)}">${ga?`<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}')</script>`:''}<style>${css}${member?'':(homeCss+(home?'':pageCss)+brandCss).replaceAll('/dubai.webp',src(c.skyline))}</style><link rel="stylesheet" href="/studio.css"></head><body class="${home?'front':member?'':'inner'}"><header><div class="wrap row">${logo}<nav id="nav">${nav.map(([p,n])=>`<a href="${p}" class="${(s?'/services':path)===p?'active':''}">${n}</a>${p==='/services'?megaMenu(c,ar):''}`).join('')}</nav>${!member?`<a class="lang" href="${esc(alt.pathname+alt.search)}">${ar?'EN':'العربية'}</a>`:''}${btn('/quote',ar?'عرض مجاني':'Free Quote')}<button class="menu" aria-label="Toggle navigation" onclick="this.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))">${icon(7)}</button></div></header><main>${content}</main>
 ${!home&&!q&&!member&&path!='/contact'?`<div class="banner"><div class="wrap row"><h2>${ar?'جاهز لبدء مشروعك؟':'Ready to discuss your project?'}</h2>${btn('/quote'+(s?'?service='+s.slug:''),ar?'عرض سعر مجاني':'Get a Free Quote')}</div></div>`:''}
-<footer><div class="wrap"><div class="row">${logo}<div class="line">${nav.slice(1).map(([p,n])=>'<a href="'+p+'">'+n+'</a>').join('')}${admin?'<a href="/admin">Dashboard</a>':''}</div></div>${member?'':footerExtras(c,ar).replaceAll('href="#','href="/#')}<p>© ${new Date().getFullYear()} Al Faheem Technical Services · ${esc(c.area)} ${phone?` · <a href="tel:+${phone}">Call +${phone}</a>`:''}</p></div></footer>${wa&&member?`<a class="btn float" aria-label="Chat on WhatsApp" href="https://wa.me/${wa}">${icon(9)}</a>`:''}</body></html>`
-if(ar)markup=markup.replace(/href="(\/[^"]*)"/g,(m,v)=>{if(v==='/admin'||v.includes('lang=')||v===esc(alt.pathname+alt.search))return m;let [base,hash]=v.split('#');return 'href="'+base+(base.includes('?')?'&amp;':'?')+'lang=ar'+(hash?'#'+hash:'')+'"'})
-return new Response(markup,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'private,no-store'}})
+<footer><div class="wrap"><div class="row">${logo}<div class="line">${nav.slice(1).map(([p,n])=>'<a href="'+p+'">'+n+'</a>').join('')}${admin?'<a href="/admin">Dashboard</a>':''}</div></div>${member?'':footerExtras(c,ar).replaceAll('href="#','href="/#')}<p>© ${new Date().getFullYear()} Al Faheem Technical Services · ${esc(c.area)} ${phone?` · <a href="tel:+${phone}">Call +${phone}</a>`:''}</p></div></footer>${wa&&member?`<a class="btn float" aria-label="Chat on WhatsApp" href="https://wa.me/${wa}">${icon(9)}</a>`:''}${shortcuts(c,ar,phone,wa)}</body></html>`
+if(ar)markup=markup.replace(/href="(\/[^"]*)"/g,(m,v)=>{if(v.includes('.')&&!v.includes('?')||v==='/admin'||v.includes('lang=')||v===esc(alt.pathname+alt.search))return m;let [base,hash]=v.split('#');return 'href="'+base+(base.includes('?')?'&amp;':'?')+'lang=ar'+(hash?'#'+hash:'')+'"'})
+return new Response(markup,{status:missing?404:200,headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'private,no-store'}})
 }
 
 
@@ -73,10 +75,22 @@ if(post&&(p==='/admin/login'||p==='/admin/password')){
  return auth.login(await req.formData(),(msg,status)=>signIn(msg,status,change),change)
 }
 const admin=await auth.allowed()
+if(p.startsWith('/attachment/')){
+ if(!admin)return fail('Administrator access required',403)
+ if(!/^\/attachment\/[a-f0-9-]{36}$/.test(p))return fail('File not found',404)
+ return store.attachment(p.slice(12))
+}
 if(p==='/admin'&&!admin)return signIn()
 if(p==='/admin/password')return admin?signIn('',200,true):signIn()
-if(['/backup','/status','/save','/upload'].includes(p)&&!admin)return fail('Administrator access required',403)
+if(['/backup','/status','/save','/upload','/history','/draft','/metrics','/restore'].includes(p)&&!admin)return fail('Administrator access required',403)
+if(p==='/history'&&!post)return Response.json((await store.load(contentKey))?._history||[],{headers:{'Cache-Control':'no-store'}})
+if(p==='/metrics'&&!post)return Response.json(await store.load('private/metrics.json')||{},{headers:{'Cache-Control':'no-store'}})
 if(post){
+if(p==='/view'){
+ const path=await req.text()
+ if(!/^\/(?:services(?:\/[a-z0-9-]{1,70})?|projects|about|quote|contact)?$/.test(path)||admin)return new Response(null,{status:204})
+ return store.update('private/metrics.json',(m={})=>{if(Object.keys(m).length<150||m[path])m[path]=(m[path]||0)+1;return {data:m,result:new Response(null,{status:204})}})
+}
 if(p==='/upload'){
  const type=req.headers.get('content-type')
  if(!['image/jpeg','image/png','image/webp'].includes(type))return fail('Choose a JPG, PNG or WebP.')
@@ -86,8 +100,13 @@ if(p==='/upload'){
  await store.photo(id,bytes,type)
  return new Response('/media/'+id)
 }
-if(Number(req.headers.get('content-length'))>200000)return fail('Request too large',413)
-let d=await req.json().catch(()=>null)
+const multi=p==='/inquiry'&&req.headers.get('content-type')?.startsWith('multipart/form-data')
+if(Number(req.headers.get('content-length'))>(multi?4350000:200000))return fail('Request too large',413)
+let d,file
+try{
+ if(multi){const fd=await req.formData();d=JSON.parse(fd.get('fields'));file=fd.get('media')}
+ else d=await req.json()
+}catch{return fail('Invalid entry')}
 if(!d||typeof d!=='object')return fail('Invalid entry')
 if(p==='/inquiry'||p==='/newsletter'){
  const newsletter=p==='/newsletter'
@@ -95,6 +114,14 @@ if(p==='/inquiry'||p==='/newsletter'){
   if(typeof d.email!=='string'||d.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return fail('Invalid email')
   d={name:'Email updates',type:'Newsletter',email:d.email.trim().toLowerCase(),phone:'',service:'Updates',message:'Requested project news and offers by email.'}
  }else if(!['Quotation','Contact'].includes(d.type)||!['name','phone','message','email','service'].every(k=>typeof d[k]==='string')||!d.name.trim()||d.phone.replace(/\D/g,'').length<7||!d.message.trim()||d.message.length>2500||JSON.stringify(d).length>5000||(d.type==='Quotation'&&!d.service))return fail('Check your name, phone, service and message.')
+ delete d.attachment
+ for(let prop of ['area','preferred','property','time','visits'])if(prop in d&&typeof d[prop]!=='string')return fail('Invalid field')
+ if(file){
+  const kinds={'image/jpeg':'jpg','image/webp':'webp','image/png':'png','video/mp4':'mp4','video/webm':'webm'}
+  if(!(file instanceof File)||!Object.hasOwn(kinds,file.type)||!file.size||file.size>4194304)return fail('Choose a JPG, PNG, WebP, MP4 or WebM up to 4 MB.')
+  d.attachment=crypto.randomUUID()
+  await store.putAttachment(d.attachment,new Uint8Array(await file.arrayBuffer()),file.type)
+ }
  const data=JSON.stringify(d)
  return store.update(inboxKey,(leads=[])=>{
   if(newsletter&&leads.some(l=>l.data===data))return {result:new Response('Subscribed')}
@@ -103,15 +130,22 @@ if(p==='/inquiry'||p==='/newsletter'){
   return {data:leads,result:new Response(newsletter?'Subscribed':'Thank you. Your request has been received. Reference AF-'+id)}
  })
 }
-if(p==='/status'&&['New','In progress','Closed'].includes(d.status)){
+if(p==='/status'&&['New','Contacted','In progress','Quoted','Approved','Completed','Closed'].includes(d.status)){
  return store.update(inboxKey,(leads=[])=>{
   const lead=leads.find(l=>l.id===d.id)
   if(!lead)return {result:fail('Unknown request',404)}
+  if(d.date!==undefined){
+    if(typeof d.date!=='string'||d.date&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d.date))return {result:fail('Invalid date')}
+    if(d.amount!==''&&!(Number(d.amount)>0&&Number.isFinite(+d.amount)))return {result:fail('Check amount')}
+    Object.assign(lead,{date:d.date,amount:String(d.amount).slice(0,18),scope:String(d.scope||'').slice(0,1500)})
+  }
   lead.status=d.status
   return {data:leads,result:new Response('Updated')}
  })
 }
-if(p==='/save'){
+if(p==='/save'||p==='/draft'){
+d=Object.fromEntries(Object.keys(defaults).map(k=>[k,d[k]]))
+if(d.offerFrom&&d.offerTo&&d.offerFrom>d.offerTo)return fail('End date must be after start date.')
 if(!Array.isArray(d.plans)||d.plans.length!==3||d.plans.some(x=>!x.name.trim()||!Number.isInteger(+x.visits)||+x.visits<1||+x.visits>365))return fail('Check the care plan names and number of visits.')
 if([d.phone,d.whatsapp].some(n=>n&&!/^\+?[\d ()-]+$/.test(n)||n&&![7,8,9,10,11,12,13,14,15].includes(n.replace(/\D/g,'').length)))return fail('Include the country code and 7 to 15 digits.')
 if(d.services?.some?.(x=>!Number.isInteger(x.icon)||x.icon<0||x.icon>5||(x.unit&&!['unit','sqm','fixture','point'].includes(x.unit))||(x.rate&&!(Number(x.rate)>0))))return fail('Check the service rate and unit.')
@@ -121,18 +155,26 @@ if(!Array.isArray(d.reviews)||!Array.isArray(d.comparisons)||d.reviews.some(r=>!
 let seen=new Set()
 for(let x of d.services){x.slug=(x.slug||x.name).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-');if(!x.name.trim()||!x.slug||seen.has(x.slug))return fail('Provide a unique name and page address for every service.');seen.add(x.slug)}
 if(d.projects.some(x=>!x.name.trim()||!x.photo))return fail('Add a title and photo for each project.')
+for(const x of d.projects)if(!/^[a-z0-9-]{1,64}$/.test(x.id||''))x.id=crypto.randomUUID()
+if(new Set(d.projects.map(x=>x.id)).size!==d.projects.length)return fail('Project IDs must be unique.')
+if(p==='/draft')return store.update('private/draft.json',()=>({data:d,result:new Response('Preview ready')}))
 const previous=d.revision
 d.revision=crypto.randomUUID()
 return store.update(contentKey,saved=>{
  if((saved?.revision||'')!==previous)return {result:fail('Another device saved changes. Refresh the dashboard before editing again.',409)}
- return {data:d,result:Response.json({content:d},{headers:{'Cache-Control':'no-store'}})}
+ const {_history=[],...previousContent}=saved||defaults
+ const history=[{at:new Date().toISOString(),content:previousContent},..._history].slice(0,8)
+ return {data:{...d,_history:history},result:Response.json({content:d},{headers:{'Cache-Control':'no-store'}})}
 })}
 return fail('Unknown request',404)}
-const c=structuredClone({...defaults,...await store.load(contentKey)})
+const draft=admin&&u.searchParams.has('draft')
+const c=structuredClone({...defaults,...await store.load(draft?'private/draft.json':contentKey)})
+delete c._history
+if(c.maintenance&&!admin&&!p.startsWith('/admin'))return new Response('<meta name="viewport" content="width=device-width"><body style="padding:12%;background:#070f20;color:white;font:20px system-ui"><img src="/af.svg" width="64"><h1>Al Faheem</h1>We’re updating our website. Please visit again soon.<p lang="ar">نعمل على تحديث الموقع. يرجى زيارتنا قريباً.</p>',{status:503,headers:{'Content-Type':'text/html;charset=utf-8','Retry-After':'3600'}})
 c.services=c.services.map(x=>({rate:'',...x}))
 c.projects=c.projects.map(x=>({category:'',...x}))
 if(p==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /backup\nSitemap: '+u.origin+'/sitemap.xml')
-if(p==='/sitemap.xml')return new Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/services','/projects','/quote','/contact',...c.services.map(url)].map(x=>'<url><loc>'+esc(u.origin+x)+'</loc></url>').join('')+'</urlset>',{headers:{'content-type':'application/xml'}})
+if(p==='/sitemap.xml')return new Response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/about','/services','/projects','/quote','/contact',...c.services.map(url),...c.projects.map((x,i)=>'/projects/'+projectID(x,i))].map(x=>'<url><loc>'+esc(u.origin+x)+'</loc></url>').join('')+'</urlset>',{headers:{'content-type':'application/xml'}})
 if(p==='/admin'||p==='/backup'){
  const leads=await store.load(inboxKey)||[]
  if(p==='/backup')return Response.json({content:c,inquiries:leads},{headers:{'Content-Disposition':'attachment; filename=al-faheem-data.json','Cache-Control':'no-store'}})

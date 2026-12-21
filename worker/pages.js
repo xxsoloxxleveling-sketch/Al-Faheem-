@@ -127,7 +127,7 @@ const filters=[...new Set(list.map(x=>x.category).filter(Boolean))]
 const pairs=c.comparisons.length?c.comparisons:[{name:t('Living room renovation','تجديد غرفة المعيشة'),before:'/before0.webp',after:'/after0.webp'},{name:t('AC filter cleaning','تنظيف فلتر المكيف'),before:'/before1.webp',after:'/after1.webp'}]
 out=hero(real?list[0].photo:'/interior.webp',t('Al Faheem','الفهيم')+' &nbsp; / &nbsp; '+area,t('Project gallery','معرض المشاريع'),real?t('Explore our work by service or open a photo for project details.','تصفح أعمالنا حسب الخدمة أو افتح الصورة لعرض التفاصيل.'):t('Illustrative examples of our services. These images do not represent completed client projects.','صور توضيحية لخدماتنا وليست صور مشاريع منفذة للعملاء.'),go('#gallery',t('View gallery','تصفّح المعرض'))+go('#compare',t('Before & after','قبل وبعد'),'outline'))
 out+=`<section class="wrap" id="gallery">${title(t('Portfolio','معرض الأعمال'),real?t('Recent work','أحدث الأعمال'):t('Service examples','أمثلة الخدمات'))}<div class="filters line"><button aria-pressed="true" data-filter="">${t('All','الكل')}</button>${filters.map(x=>`<button data-filter="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('')}</div>
-<div class="grid portfolio">${list.map(x=>`<button data-cat="${esc(x.category)}" data-info="${esc([x.location,x.desc].filter(Boolean).join(' · '))}"><img src="${x.photo}" alt="${esc(x.name)}" loading="lazy"><span>${esc(x.name)} ↗</span></button>`).join('')}</div>
+<div class="grid portfolio">${list.map((x,i)=>`<button data-case="${real?'/projects/'+projectID(x,i):''}" data-cat="${esc(x.category)}" data-info="${esc([x.location,x.desc].filter(Boolean).join(' · '))}"><img src="${x.photo}" alt="${esc(x.name)}" loading="lazy"><span>${esc(x.name)} ↗</span></button>`).join('')}</div>
 <dialog aria-label="${t('Photo details','تفاصيل الصورة')}"><button aria-label="Close" id="close">×</button><img alt=""><h3></h3><p></p><div class="line" dir="ltr"><button id="prev" aria-label="Previous">←</button><b id="position"></b><button id="next" aria-label="Next">→</button></div></dialog></section>
 <div class="pale"><section class="wrap" id="compare">${title(t('Before & after','قبل وبعد'),t('See the difference','شاهد الفرق'))}<p>${c.comparisons.length?'':t('Illustrative examples. ','أمثلة توضيحية. ')}${t('Drag each handle to compare.','اسحب المقبض للمقارنة.')}</p><div class="pair">${pairs.map(x=>`<article><div class="compare" dir="ltr"><img loading="lazy" src="${src(x.after)}" alt=""><img loading="lazy" class="original" src="${src(x.before)}" alt=""><span>${t('Before','قبل')}</span><span>${t('After','بعد')}</span><i></i><input type="range" aria-label="${esc(x.name)}" oninput="this.parentNode.style.setProperty('--pos',this.value+'%')"></div><h3>${esc(x.name)}</h3></article>`).join('')}</div></section></div>`
 }else out=contactView(c,u,path==='/quote',phone,wa,t,name,area,go)
@@ -137,6 +137,7 @@ return out+`<div class="dock"><button id="up" hidden class="dark" aria-label="Ba
 
 function contactView(c,u,q,phone,wa,t,name,area,go){
 const map=encodeURIComponent(c.map||c.area),params=u.searchParams,pre=[params.get('details'),params.get('plan')&&t('Annual plan: ','الخطة السنوية: ')+params.get('plan'),params.get('property')&&t('Property: ','العقار: ')+params.get('property')].filter(Boolean).join(' · ')
+if(q)return wizard(c,u,t,name,pre)
 return `<div class="connect"><section class="wrap"><div><div class="eyebrow">${t('Al Faheem Technical Services','الفهيم للخدمات الفنية')}</div>
 <h1>${q?t('Get a <em>free quote.</em>','احصل على <em>عرض مجاني.</em>'):t('Let’s <em>talk.</em>','<em>تواصل</em> معنا.')}</h1>
 <p>${q?t('Tell us about your property and the work you need. We’ll contact you to confirm the scope and arrange the next step.','أخبرنا عن العقار والأعمال المطلوبة وسنتواصل معك لتأكيد التفاصيل.'):t('Have a question about maintenance or a renovation? Send a message to our Dubai team.','هل لديك سؤال عن الصيانة أو التجديد؟ أرسل رسالة إلى فريقنا في دبي.')}</p>
@@ -226,16 +227,16 @@ updateJob()
 addEventListener('pageshow',updateJob)
 }
 let filters=all('[data-filter]'),photos=all('[data-cat]'),dlg=$('dialog')
-if(dlg){
+if(dlg&&$('#close')){
 let index=0,visible=photos
 filters.forEach(b=>b.onclick=()=>{filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));photos.forEach(x=>x.hidden=!!b.dataset.filter&&b.dataset.filter!==x.dataset.cat);visible=photos.filter(x=>!x.hidden)})
-function view(i){index=(i+visible.length)%visible.length;const item=visible[index],pic=item.querySelector('img');$('dialog img').src=pic.src;$('dialog img').alt=pic.alt;$('dialog h3').textContent=pic.alt;$('dialog p').textContent=item.dataset.info;$('#position').textContent=(index+1)+' / '+visible.length;$('#prev').hidden=$('#next').hidden=visible.length===1;if(!dlg.open)dlg.showModal()}
+function view(i){index=(i+visible.length)%visible.length;const item=visible[index],pic=item.querySelector('img');$('dialog img').src=pic.src;$('dialog img').alt=pic.alt;$('dialog h3').textContent=pic.alt;$('dialog p').textContent=item.dataset.info;$('#position').textContent=(index+1)+' / '+visible.length;$('#prev').hidden=$('#next').hidden=visible.length===1;let more=dlg.querySelector('.caselink');if(!more){more=document.createElement('a');more.className='btn caselink';more.textContent=ar?'تفاصيل المشروع':'Read case study ↗';dlg.append(more)}more.hidden=!item.dataset.case;more.href=item.dataset.case+(ar?'?lang=ar':'');if(!dlg.open)dlg.showModal()}
 photos.forEach(b=>b.onclick=()=>view(visible.indexOf(b)))
 $('#close').onclick=()=>dlg.close();$('#prev').onclick=()=>view(index-1);$('#next').onclick=()=>view(index+1)
 dlg.onkeydown=e=>{if(e.key==='ArrowLeft')view(index-1);if(e.key==='ArrowRight')view(index+1)}
 let start;dlg.ontouchstart=e=>start=e.touches[0].clientX;dlg.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65)view(index+(dx<0?1:-1))}}
 let f=$('#inquiry')
-if(f)f.onsubmit=async e=>{e.preventDefault();const out=$('#inquiry output'),b=$('#inquiry button'),q=location.pathname==='/quote';b.disabled=true;out.textContent=ar?'جارٍ الإرسال…':'Sending…'
+if(f&&!f.classList.contains("wizard"))f.onsubmit=async e=>{e.preventDefault();const out=$('#inquiry output'),b=$('#inquiry button'),q=location.pathname==='/quote';b.disabled=true;out.textContent=ar?'جارٍ الإرسال…':'Sending…'
 try{let r=await fetch('/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),type:q?'Quotation':'Contact'})}),msg=await r.text()
 if(r.ok){out.textContent=ar?'تم استلام طلبك. المرجع '+msg.split(' ').pop():msg;f.reset()}else out.textContent=ar?'تحقق من البيانات وحاول مجدداً.':msg}
 catch{out.textContent=ar?'تعذر الاتصال. حاول مجدداً.':'Connection failed. Please try again.'}finally{b.disabled=false}}

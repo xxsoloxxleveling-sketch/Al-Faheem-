@@ -48,7 +48,7 @@ assert.equal((await call('/save',content)).status,200)
 assert.equal((await call('/save',content)).status,409)
 assert.ok((await (await call('/')).text()).includes('Test offer'))
 const urls=[...(await (await call('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname)
-assert.equal(urls.length,12)
+assert.equal(urls.length,13)
 for(const path of [...urls,...urls.map(x=>x+'?lang=ar'),'/admin','/admin/password']){
  const res=await call(path)
  assert.equal(res.status,200,path)
@@ -59,7 +59,7 @@ for(const path of [...urls,...urls.map(x=>x+'?lang=ar'),'/admin','/admin/passwor
  for(const m of html.matchAll(/<script>(.*?)<\/script>/gs))new Function(m[1])
  for(const [,asset] of html.matchAll(/src="(\/[^"]+)"/g))assert.ok(asset.startsWith('/media/')||existsSync('public'+asset),asset)
 }
-assert.match(await (await call('/quote?service=painting&details=Walls')).text(),/value="Painting" selected/)
+assert.match(await (await call('/quote?service=painting&details=Walls')).text(),/value="Painting" checked/)
 const replacement=crypto.randomUUID(),old=cookie
 r=await call('/admin/password',new URLSearchParams({password,replacement,confirm:replacement}))
 assert.equal(r.status,303)
