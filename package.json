@@ -7,14 +7,16 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node scripts/test.mjs",
-    "password": "node scripts/password.mjs"
+    "test": "node scripts/build.mjs && node scripts/test.mjs && node scripts/preview-test.mjs",
+    "password": "node scripts/password.mjs",
+    "demo": "node scripts/build.mjs && node scripts/demo.mjs",
+    "check:browser": "node scripts/build.mjs && node scripts/browser-test.mjs --local"
   },
   "dependencies": {
     "@vercel/blob": "^2.0.0"
   },
   "devDependencies": {
-    "playwright-core": "1.51.1",
-    "@sparticuz/chromium": "133.0.0"
+    "@sparticuz/chromium": "133.0.0",
+    "playwright-core": "1.51.1"
   }
 }

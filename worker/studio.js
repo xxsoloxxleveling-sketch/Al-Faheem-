@@ -1,3 +1,4 @@
+const propertyTypes=[['Villa','فيلا'],['Apartment','شقة'],['Office','مكتب'],['Restaurant','مطعم'],['Shop','متجر'],['Commercial building','مبنى تجاري']]
 function megaMenu(c,ar){
  return `<div class="megawrap"><button class="megabtn" aria-label="${ar?'قائمة الخدمات':'Service menu'}" aria-expanded="false">⌄</button><div class="megapanel" hidden>${c.services.map(x=>`<a href="${url(x)}"><img loading="lazy" alt="" src="${tradeImage(x)}">${esc(ar?x.nameAr||tradeData[x.icon]?.[0]||x.name:x.name)}</a>`).join('')}</div></div>`
 }
@@ -13,15 +14,15 @@ function caseView(x,ar){
 }
 function wizard(c,u,t,name,pre){
  const p=u.searchParams
- const types=[['Villa','فيلا'],['Apartment','شقة'],['Office','مكتب'],['Restaurant','مطعم'],['Shop','متجر'],['Commercial building','مبنى تجاري']]
+
  const selected=c.services.find(x=>x.slug===p.get('service'))
  return `<section class="wrap quotegrid"><div><div class="eyebrow">${t('Free quotation','عرض سعر مجاني')}</div><h1>${t('Plan your <em>visit.</em>','خطط <em>لزيارتك.</em>')}</h1><p>${t('Choose the work you need. Our team will confirm the details and timing with you.','اختر الأعمال المطلوبة وسنتواصل لتأكيد التفاصيل والموعد.')}</p><img src="${src(c.interior)}" alt="" loading="lazy"></div>
- <form class="wizard" id="inquiry"><progress max="5" value="1"></progress><small id="step"></small>
- <fieldset><legend>${t('Choose a property','نوع العقار')}</legend><div class="choices">${types.map(([a,b],i)=>`<label><input type="radio" name="property" value="${a}" required ${p.get('property')===a?'checked':''}><span>${icon([5,5,1,2,4,3][i])}${t(a,b)}</span></label>`).join('')}</div></fieldset>
+ <form class="wizard" id="inquiry" method="post" action="/inquiry" enctype="multipart/form-data"><progress max="5" value="1"></progress><small id="step" aria-live="polite"></small>
+ <fieldset><legend>${t('Choose a property','نوع العقار')}</legend><div class="choices">${propertyTypes.map(([a,b],i)=>`<label><input type="radio" name="property" value="${a}" required ${p.get('property')===a?'checked':''}><span>${icon([5,5,1,2,4,3][i])}${t(a,b)}</span></label>`).join('')}</div></fieldset>
  <fieldset hidden><legend>${t('Select services','اختر الخدمات')}</legend><div class="choices">${c.services.map(x=>`<label><input name="jobs" type="checkbox" value="${esc(x.name)}" ${selected===x?'checked':''}><span>${icon(x.icon)}${name(x)}</span></label>`).join('')}</div></fieldset>
  <fieldset hidden><legend>${t('Describe the job','تفاصيل العمل')}</legend><label>${t('What needs attention?','ما المطلوب؟')}<textarea required maxlength="1700" rows="5" name="message">${esc(pre)}</textarea></label>
  ${p.get('plan')==='Custom'?`<label>${t('Visits per year','الزيارات سنوياً')}<input name="visits" type="number" min="1" max="365" value="4"></label>`:''}
- <label>${t('Optional photo or short video · up to 4 MB','صورة أو فيديو اختياري حتى ٤ ميجابايت')}<input type="file" name="media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label></fieldset>
+ <label>${t('Optional photo or short video · up to 4 MB','صورة أو فيديو اختياري حتى ٤ ميجابايت')}<input type="file" name="media" aria-describedby="upload-note" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><div id="upload-note">${t("Only the team handling your request can download this file. Please leave out personal documents.","يمكن للفريق المسؤول عن الطلب فقط تنزيل الملف. يرجى عدم إرفاق وثائق شخصية.")}</div></fieldset>
  <fieldset hidden><legend>${t('Visit details','تفاصيل الزيارة')}</legend><label>${t('Area or building','المنطقة أو المبنى')}<input name="area" value="${esc((p.get('area')||'').slice(0,90))}" required maxlength="90" list="communities"><datalist id="communities">${c.areas.split('|').map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label><div class="inputs"><label>${t('Preferred date','التاريخ المفضل')}<input type="date" name="preferred" min="${new Date(Date.now()+14400000).toISOString().slice(0,10)}"></label><label>${t('Preferred time','الوقت المفضل')}<input type="time" name="time"></label><label>${t('Full name','الاسم')}<input required autocomplete="name" name="name" maxlength="90"></label><label>${t('Phone','الهاتف')}<input required autocomplete="tel" name="phone" type="tel" placeholder="+971" maxlength="24" dir="ltr"></label></div><label>${t('Email (optional)','البريد الإلكتروني (اختياري)')}<input type="email" name="email" maxlength="180" autocomplete="email"></label></fieldset>
  <fieldset hidden><legend>${t('Review request','مراجعة الطلب')}</legend><div id="summary"></div></fieldset>
  <output aria-live="polite"></output><div class="line"><button type="button" id="backstep" hidden>${t('Back','رجوع')}</button><button type="submit">${t('Continue','التالي')} →</button></div></form></section>`

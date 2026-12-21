@@ -61,7 +61,7 @@ return text.slice(0,at)+' <em>'+text.slice(at+1)+'</em>'}
 let out=''
 if(path==='/about'){
 out=hero(src(c.crew),t('About Al Faheem','عن الفهيم')+' &nbsp; / &nbsp; '+area,t('One team for<br><em>your property.</em>','فريق واحد<br><em>لعقارك.</em>'),t('From a leaking tap to a full renovation, coordinate your maintenance and improvements with one team in Dubai.','من تسريب بسيط إلى تجديد كامل، نسّق أعمال الصيانة مع فريق واحد في دبي.'),go('/services',our)+go('/contact',t('Talk to us','تواصل معنا'),'outline'))
-out+=`<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[4,'Property types','أنواع العقارات'],[3,'Care plans','خطط للصيانة'],[1,'Dedicated team','فريق واحد']].map(([n,a,b])=>`<div><b data-count="${n}">${num(n-1)}</b><span>${t(a,b)}</span></div>`).join('')}</div>
+out+=`<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[propertyTypes.length,'Property types','أنواع العقارات'],[c.plans.length,'Care plans','خطط للصيانة'],[1,'Dedicated team','فريق واحد']].map(([n,a,b])=>`<div><b data-count="${n}">${num(n-1)}</b><span>${t(a,b)}</span></div>`).join('')}</div>
 <section class="wrap split story"><img loading="lazy" src="${src(c.interior)}" alt=""><div>${title(t('Who we are','من نحن'),t('Built around your space','نهتم بكل تفاصيل مساحتك'))}<p>${t(esc(c.about),esc(c.aboutAr)||'تجمع الفهيم للخدمات الفنية تخصصات متعددة لخدمة الملاك والمستأجرين وفرق إدارة المرافق في دبي. ناقش الأعمال مع فريق واحد واحصل على عرض سعر مفصل.')}</p>${go('/projects',t('Explore the gallery','تصفّح المعرض'))}</div></section>
 <div class="dark"><section class="wrap pair values">${[['Our mission','مهمتنا','Make repairs easier to arrange. We bring the right trades together, explain the work and agree on costs before the visit is booked.','نسعى لتسهيل الإصلاحات بتنسيق التخصصات وشرح العمل والاتفاق على التكلفة قبل الحجز.'],['Our vision','رؤيتنا','Help Dubai property owners plan maintenance ahead of time, from routine cooling checks to the next major refurbishment.','نساعد الملاك في دبي على التخطيط المسبق للصيانة من فحص التكييف حتى التجديد الشامل.']].map(([a,b,d,e],i)=>`<article><div class="eyebrow">${num(i)}</div><h2>${t(a,b)}</h2><p>${t(d,e)}</p></article>`).join('')}</section></div>${steps}`
 }else if(path==='/services'){
@@ -136,7 +136,7 @@ return out+`<div class="dock"><button id="up" hidden class="dark" aria-label="Ba
 
 
 function contactView(c,u,q,phone,wa,t,name,area,go){
-const map=encodeURIComponent(c.map||c.area),params=u.searchParams,pre=[params.get('details'),params.get('plan')&&t('Annual plan: ','الخطة السنوية: ')+params.get('plan'),params.get('property')&&t('Property: ','العقار: ')+params.get('property')].filter(Boolean).join(' · ')
+const map=encodeURIComponent(c.map||c.area),params=u.searchParams,pre=[params.get('details'),params.get('plan')&&t('Annual plan: ','الخطة السنوية: ')+params.get('plan'),!q&&params.get('property')&&t('Property: ','العقار: ')+params.get('property')].filter(Boolean).join(' · ')
 if(q)return wizard(c,u,t,name,pre)
 return `<div class="connect"><section class="wrap"><div><div class="eyebrow">${t('Al Faheem Technical Services','الفهيم للخدمات الفنية')}</div>
 <h1>${q?t('Get a <em>free quote.</em>','احصل على <em>عرض مجاني.</em>'):t('Let’s <em>talk.</em>','<em>تواصل</em> معنا.')}</h1>
@@ -207,7 +207,7 @@ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)
 const box=$('.jobbox')
 if(box){
 const fields=all('.tasklist input'),options=all('[data-option]')
-const links=all('.detail a.btn[href^="/quote"],.jobfoot a,.banner a[href^="/quote"],header a.btn[href^="/quote"]')
+const links=all('.detail a.btn[href^="/quote"],.jobfoot a,.quick a[href^="/quote"],.banner a[href^="/quote"],header a.btn[href^="/quote"]')
 const base=new URL($('.jobfoot a').href)
 function updateJob(){
 const tasks=fields.filter(el=>el.checked).map(el=>el.value),selected=options.find(el=>el.getAttribute('aria-pressed')==='true')

@@ -16,3 +16,23 @@ input,select,textarea{width:100%;min-width:0;font:16px/1.45 inherit;font-family:
 
 
 .signout{margin:0;padding:0}.signout button{width:100%;background:transparent;color:inherit;border:0;text-align:start}aside .signout{margin-top:auto}
+body{--navy:#081126;--orange:#bd1033;--accent:#bd1033}
+.welcome{background:linear-gradient(115deg,#081229fa,#08122973),url('/residence.webp') 65% 58%/cover}
+aside .logo path:first-child{fill:#f02746}
+.seq,.controls,.chart{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.seq{background:#f4f6fa;border-radius:12px;padding:6px 12px;cursor:grab}
+.seq label{flex:1;display:flex;align-items:center;gap:10px;margin:0;min-width:90px}
+.seq input{width:20px;height:20px;margin:0;accent-color:#bd1033}
+.seq button,.controls button,#print{padding:8px 14px;border:1px solid #ccd5e2;border-radius:10px}
+.controls a,#fields a{color:#a30b2f}
+.chart{justify-content:space-between;overflow-wrap:anywhere;gap:2px}
+.chart progress{flex-basis:100%;height:12px;accent-color:#c61035}
+#month{max-width:168px}
+#fields .note{white-space:pre-line;overflow-wrap:anywhere}
+#paper{display:none}
+@media print{
+body:has(#paper)>*:not(#paper),dialog::backdrop{display:none!important}
+body:has(#paper){padding:0;background:white}
+#paper{display:block;white-space:pre-wrap;font:14px/1.65 system-ui;padding:24px}
+#paper h2{color:#b10b30}
+}

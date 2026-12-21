@@ -179,3 +179,25 @@ body{padding-bottom:calc(67px + env(safe-area-inset-bottom))}
 @media(max-width:370px){.front .pitch .btn svg,.front .reel-link>svg{display:none}.front .pitch .btn{font-size:12px;padding-inline:10px}.minis button{width:32px}.wing,.wing[data-open=true]{flex-basis:90%}.choices span{flex-direction:column;justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}::view-transition-group(*){animation:none!important}}
 
+.wizard,.wizard .inputs>*,.choices label{min-width:0}
+.wizard :is(input,textarea){max-width:100%}
+.wizard output:empty{display:none}
+#summary>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;border-top:1px solid #14233820;padding:10px 0 14px}
+#summary b{font-size:13px;color:#4a5568}
+#summary bdi{grid-column:1/-1;line-height:1.5;unicode-bidi:plaintext}
+#summary button{min-height:40px;padding:6px 12px;color:#a80d2a;background:#cb12350c;font-size:13px}
+#summary button:hover{background:#cb12351a}
+#upload-note{font-size:13px;color:#49586c;line-height:1.5}
+html[lang=ar] .front .pitch :is(h1,strong){letter-spacing:normal;line-height:1.24;font-style:normal}
+html[lang=ar] .front .pitch strong{font-family:inherit}
+@media(max-width:750px){
+.wizard .inputs{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.wizard .line{justify-content:space-between}
+.wizard [type=submit]{flex-grow:1}
+}
+.brand-list{display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid #15233b21;padding:32px 0}
+.brand-list>div{display:flex;flex:1 1 280px;flex-wrap:wrap;gap:12px 36px;justify-content:space-around}
+.brand-list small{font-weight:700;color:#9e1330}
+.brand-list bdi{font:700 clamp(18px,1.8vw,25px) Poppins,Arial,sans-serif;overflow-wrap:anywhere}
+.draft-note{position:fixed;inset:auto 10px 85px auto;z-index:22;padding:12px 18px;background:#72102a;color:white;font-size:14px;border-radius:12px;box-shadow:0 5px 30px #0003}
+.draft-note a{text-decoration:underline}

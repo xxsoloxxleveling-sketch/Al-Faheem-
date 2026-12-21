@@ -10,12 +10,14 @@ const hero=`<div id="top"></div><div class="showreel"><div class="backdrops">${s
 <div class="wrap frame"><div class="pitch"><div class="eyebrow">${t('Property services','خدمات العقارات')} <span>/</span> ${esc(ar&&c.area==='Dubai, UAE'?'دبي، الإمارات':c.area)}</div>
 <h1>${esc(t(c.title,c.titleAr||'عقارك.'))} <strong>${esc(t(c.accent,c.accentAr||'خبرتنا.'))}</strong></h1>
 <p>${esc(t(c.intro,c.introAr||'صيانة التكييف والكهرباء والسباكة وتجديد المنازل والشركات في دبي.'))}</p>
-<div class="line">${quote(t('Get a free quote','عرض سعر مجاني'))}<a class="btn outline" href="#expertise">${t('Explore services','استكشف الخدمات')} ${icon(6)}</a></div></div>
+<div class="line">${quote(t('Get a free quote','عرض سعر مجاني'))}<a class="btn outline" href="${sectionOrder(c).includes('services')?'#expertise':'/services'}">${t('Explore services','استكشف الخدمات')} ${icon(6)}</a></div></div>
 <div class="slidefoot"><div class="minis">${slides.map(([photo,label],i)=>`<button data-slide="${i}" aria-label="${label}" aria-pressed="${!i}"><img src="${photo}" alt=""></button>`).join('')}<button id="reel-stop" aria-label="Pause"><svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16"><path/></svg></button></div>
 <div class="reel-card">${slides.map(([,title,href,k],i)=>`<a class="reel-link" href="${!href.startsWith('/services/')||c.services.some(s=>url(s)===href)?href:'/services'}" ${i?'hidden':''}><i>${icon(k)}</i><span><small>0${i+1} &nbsp; / &nbsp; 03</small>${title}</span>${icon(6)}</a>`).join('')}</div></div></div></div>
-<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[4,'Property types','أنواع العقارات'],[c.plans.length,'Care plans','خطط صيانة'],[1,'Dedicated team','فريق واحد']].map(([n,a,b])=>`<div><b data-num="${n}">${String(n).padStart(2,'0')}</b><span>${t(a,b)}</span></div>`).join('')}</div>`
+<div class="wrap numbers">${[[c.services.length,'Core services','خدمات أساسية'],[propertyTypes.length,'Property types','أنواع العقارات'],[c.plans.length,'Care plans','خطط صيانة'],[1,'Dedicated team','فريق واحد']].map(([n,a,b])=>`<div><b data-num="${n}">${String(n).padStart(2,'0')}</b><span>${t(a,b)}</span></div>`).join('')}</div>`
 const sections={}
-sections.intro=`<div class="ivory"><section class="wrap briefing"><div>${head(t('About Al Faheem','عن الفهيم'),t('One team for every room.','فريق واحد لكل غرفة.'))}<p>${esc(t(c.about,c.aboutAr||'ننسق أعمال الصيانة والتجديد للمنازل والمكاتب والمتاجر في دبي.'))}</p><a class="link" href="/about">${t('Meet the team','تعرّف على الفريق')} ↗</a></div><img src="${src(c.interior)}" loading="lazy" alt=""></section></div>`
+const brands=c.brands.split('|').map(x=>x.trim()).filter(Boolean)
+const brandStrip=brands.length?`<div class="wrap brand-list"><small>${t('Brands we service','العلامات التي نخدمها')}</small><div>${brands.map(brand=>`<bdi>${esc(brand)}</bdi>`).join('')}</div></div>`:''
+sections.intro=`<div class="ivory"><section class="wrap briefing"><div>${head(t('About Al Faheem','عن الفهيم'),t('One team for every room.','فريق واحد لكل غرفة.'))}<p>${esc(t(c.about,c.aboutAr||'ننسق أعمال الصيانة والتجديد للمنازل والمكاتب والمتاجر في دبي.'))}</p><a class="link" href="/about">${t('Meet the team','تعرّف على الفريق')} ↗</a></div><img src="${src(c.interior)}" loading="lazy" alt=""></section>${brandStrip}</div>`
 const issues=[['My AC isn’t cooling','المكيف لا يبرد'],['A breaker keeps tripping','القاطع يفصل باستمرار'],['I have a water leak','لديّ تسرب مياه'],['My chiller needs servicing','صيانة المبرد'],['I need fresh paint','أحتاج إلى طلاء'],['I want to renovate','أرغب بالتجديد']]
 sections.services=`<section class="wrap" id="expertise"><div class="row"><div>${head(t('Our expertise','خبراتنا'),t('How can we help?','كيف يمكننا مساعدتك؟'))}</div><a class="link" href="/services">${t('Explore the villa','استكشف الفيلا')} ↗</a></div>
 ${activeOffer(c)?'<p class="promo">'+esc(c.offer)+'</p>':''}
@@ -49,7 +51,7 @@ return `<section class="wrap coverage" id="coverage"><div><div class="eyebrow">$
 function estimateUI(c,t,service){
 return `<div class="dark" id="estimate"><section class="wrap split"><div>${(''+'<div class="eyebrow">'+t('Cost estimator','حاسبة التكلفة')+'</div>')}<h2>${t('Plan your budget','خطط لميزانيتك')}</h2><p>${t('Choose a service, property and quantity for a rough budget. We confirm the final price after reviewing your request.','اختر الخدمة ونوع العقار والكمية لتقدير التكلفة. نؤكد السعر النهائي بعد مراجعة طلبك.')}</p><a class="btn outline" id="request" href="/quote">${t('Request exact quote','طلب عرض دقيق')} ${icon(6)}</a></div>
 <div class="panel"><label>${t('Service','الخدمة')}<select id="job">${c.services.map(x=>`<option value="${esc(x.slug)}" data-name="${esc(x.name)}" data-rate="${Number(x.rate)>0?Number(x.rate):[95,85,80,350,12,150][x.icon]||100}" data-demo="${!(Number(x.rate)>0)}" data-unit="${esc(x.unit)||['unit','point','fixture','unit','sqm','sqm'][x.icon]||'unit'}">${service(x)}</option>`).join('')}</select></label>
-<label>${t('Property','العقار')}<select id="property">${[['Villa','فيلا'],['Apartment','شقة'],['Office','مكتب'],['Shop','متجر'],['Warehouse','مستودع']].map(([v,a])=>`<option value="${v}">${t(v,a)}</option>`).join('')}</select></label>
+<label>${t('Property','العقار')}<select id="property">${propertyTypes.map(([v,a])=>`<option value="${v}">${t(v,a)}</option>`).join('')}</select></label>
 <label id="units"></label><input aria-label="Quantity" id="qty" type="range" min="1" max="30" value="2">
 <label><input type="checkbox" id="material"> ${t('Include materials','شامل المواد')}</label><hr><output dir="ltr" id="result"></output><small id="disclaimer"></small><button id="pdf">${t('Download PDF','تنزيل PDF')} ↓</button></div></section></div>`}
 function interact(ar){
@@ -99,12 +101,12 @@ let report
 function calc(reset){
 const job=$('job').selectedOptions[0],{unit,rate,demo,name}=job.dataset,property=$('property').value,material=$('material').checked
 if(reset){$('qty').max=unit==='sqm'?1000:50;$('qty').value=unit==='sqm'?100:2}
-const qty=+$('qty').value,lo=Math.round(qty*rate*(['Office','Shop','Warehouse'].includes(property)?1.2:1)*(material?1.5:1)),hi=Math.round(lo*1.3)
+const qty=+$('qty').value,lo=Math.round(qty*rate*(['Office','Shop','Commercial building','Restaurant'].includes(property)?1.2:1)*(material?1.5:1)),hi=Math.round(lo*1.3)
 $('units').textContent=t('Quantity','الكمية')+' · '+qty+' '+t(unit+(qty>1&&unit!=='sqm'?'s':''),{sqm:'م²',point:'نقطة',unit:'وحدة',fixture:'قطعة'}[unit])
 $('result').textContent='AED '+lo.toLocaleString('en')+' – '+hi.toLocaleString('en')
 $('disclaimer').textContent=demo==='true'?t('Sample rates only. This is not a quotation.','أسعار توضيحية فقط وليست عرض سعر.'):t('Indicative range only.','تقدير أولي فقط.')
 report=[demo==='true'?'SAMPLE RATES  /  FOR ILLUSTRATION ONLY':'BUDGET ESTIMATE',name,property,qty+' '+unit+(qty>1&&unit!=='sqm'?'s':''),'Materials: '+(material?'included':'excluded'),'AED '+lo+' - '+hi,'Subject to inspection. Not a binding quotation.']
-$('request').href='/quote?service='+encodeURIComponent(job.value)+'&details='+encodeURIComponent(report.slice(0,6).join(' / '))+(ar?'&lang=ar':'')}
+$('request').href='/quote?service='+encodeURIComponent(job.value)+'&property='+encodeURIComponent(property)+'&details='+encodeURIComponent([report[0],report[1],...report.slice(3,6)].join(' / '))+(ar?'&lang=ar':'')}
 for(let id of ['job','qty','property','material'])$(id).oninput=()=>calc(id==='job')
 calc(true)
 $('pdf').onclick=()=>{

@@ -54,6 +54,13 @@ const ga=/^G-[A-Z0-9]+$/.test(c.analytics)&&!admin?c.analytics:''
 let markup=`<!DOCTYPE html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(home?'Property Maintenance & Technical Services':title)} in ${esc(c.area)} | Al Faheem Technical Services</title><meta name="description" content="${esc(s?.desc||(home?c.intro:title+' — '+(path==='/about'?c.about:c.intro)).slice(0,160))}"><link rel="canonical" href="${esc(u.origin+path+(ar?'?lang=ar':''))}"><meta property="og:image" content="${esc(u.origin+src(project?.photo||s?.photo||c.hero))}"><meta property="og:title" content="${esc(home?'Al Faheem Technical Services':title+' | Al Faheem')}"><meta name="theme-color" content="#060d1e"><link rel="icon" href="/af.svg"><link rel="manifest" href="/app.webmanifest"><script defer src="/studio.js"></script><meta name="google-site-verification" content="${esc(c.verification)}">${ga?`<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${ga}')</script>`:''}<style>${css}${member?'':(homeCss+(home?'':pageCss)+brandCss).replaceAll('/dubai.webp',src(c.skyline))}</style><link rel="stylesheet" href="/studio.css"></head><body class="${home?'front':member?'':'inner'}"><header><div class="wrap row">${logo}<nav id="nav">${nav.map(([p,n])=>`<a href="${p}" class="${(s?'/services':path)===p?'active':''}">${n}</a>${p==='/services'?megaMenu(c,ar):''}`).join('')}</nav>${!member?`<a class="lang" href="${esc(alt.pathname+alt.search)}">${ar?'EN':'العربية'}</a>`:''}${btn('/quote',ar?'عرض مجاني':'Free Quote')}<button class="menu" aria-label="Toggle navigation" onclick="this.setAttribute('aria-expanded',document.querySelector('nav').classList.toggle('open'))">${icon(7)}</button></div></header><main>${content}</main>
 ${!home&&!q&&!member&&path!='/contact'?`<div class="banner"><div class="wrap row"><h2>${ar?'جاهز لبدء مشروعك؟':'Ready to discuss your project?'}</h2>${btn('/quote'+(s?'?service='+s.slug:''),ar?'عرض سعر مجاني':'Get a Free Quote')}</div></div>`:''}
 <footer><div class="wrap"><div class="row">${logo}<div class="line">${nav.slice(1).map(([p,n])=>'<a href="'+p+'">'+n+'</a>').join('')}${admin?'<a href="/admin">Dashboard</a>':''}</div></div>${member?'':footerExtras(c,ar).replaceAll('href="#','href="/#')}<p>© ${new Date().getFullYear()} Al Faheem Technical Services · ${esc(c.area)} ${phone?` · <a href="tel:+${phone}">Call +${phone}</a>`:''}</p></div></footer>${wa&&member?`<a class="btn float" aria-label="Chat on WhatsApp" href="https://wa.me/${wa}">${icon(9)}</a>`:''}${shortcuts(c,ar,phone,wa)}</body></html>`
+if(admin&&u.searchParams.has('draft')){
+ markup=markup.replace(/href="(\/[^"]*)"/g,(m,v)=>{
+  const [path,hash]=v.split('#')
+  if(path.includes('draft=')||!/^\/(?:about|services(?:\/[a-z0-9-]+)?|projects(?:\/[a-z0-9-]+)?|contact|quote)?(?:\?|$)/.test(path))return m
+  return 'href="'+path+(path.includes('?')?'&amp;':'?')+'draft=1'+(hash?'#'+hash:'')+'"'
+ }).replace('<main>','<main><aside class="draft-note">'+(ar?'معاينة خاصة · ':'Private draft · ')+'<a href="/admin">'+(ar?'العودة إلى لوحة التحكم':'Return to dashboard')+'</a></aside>')
+}
 if(ar)markup=markup.replace(/href="(\/[^"]*)"/g,(m,v)=>{if(v.includes('.')&&!v.includes('?')||v==='/admin'||v.includes('lang=')||v===esc(alt.pathname+alt.search))return m;let [base,hash]=v.split('#');return 'href="'+base+(base.includes('?')?'&amp;':'?')+'lang=ar'+(hash?'#'+hash:'')+'"'})
 return new Response(markup,{status:missing?404:200,headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'private,no-store'}})
 }
@@ -82,7 +89,11 @@ if(p.startsWith('/attachment/')){
 }
 if(p==='/admin'&&!admin)return signIn()
 if(p==='/admin/password')return admin?signIn('',200,true):signIn()
-if(['/backup','/status','/save','/upload','/history','/draft','/metrics','/restore'].includes(p)&&!admin)return fail('Administrator access required',403)
+if(['/backup','/status','/save','/upload','/updates','/history','/draft','/metrics','/restore'].includes(p)&&!admin)return fail('Administrator access required',403)
+if(p==='/updates'&&!post){
+ const after=Number(u.searchParams.get('after'))
+ return Response.json((await store.load(inboxKey)||[]).filter(l=>l.id>after).map(l=>({...l,data:JSON.parse(l.data)})),{headers:{'Cache-Control':'no-store'}})
+}
 if(p==='/history'&&!post)return Response.json((await store.load(contentKey))?._history||[],{headers:{'Cache-Control':'no-store'}})
 if(p==='/metrics'&&!post)return Response.json(await store.load('private/metrics.json')||{},{headers:{'Cache-Control':'no-store'}})
 if(post){
@@ -146,6 +157,11 @@ if(p==='/status'&&['New','Contacted','In progress','Quoted','Approved','Complete
 if(p==='/save'||p==='/draft'){
 d=Object.fromEntries(Object.keys(defaults).map(k=>[k,d[k]]))
 if(d.offerFrom&&d.offerTo&&d.offerFrom>d.offerTo)return fail('End date must be after start date.')
+for(const k of ['plans','services','projects','reviews','comparisons']){
+ if(!Array.isArray(d[k])||d[k].some(row=>!row||typeof row.name!=='string'||Object.values(row).some(v=>!['string','number','boolean'].includes(typeof v))))return fail('Check the entries in '+k+'.')
+}
+if(d.reviews.some(r=>typeof r.desc!=='string'||(r.stars!=null&&(!Number.isInteger(+r.stars)||+r.stars<1||+r.stars>5))))return fail('Set a rating from 1 to 5 and include the review.')
+if(d.services.some(x=>typeof x.items!=='string'||(x.slug!=null&&typeof x.slug!=='string')))return fail('Check service details.')
 if(!Array.isArray(d.plans)||d.plans.length!==3||d.plans.some(x=>!x.name.trim()||!Number.isInteger(+x.visits)||+x.visits<1||+x.visits>365))return fail('Check the care plan names and number of visits.')
 if([d.phone,d.whatsapp].some(n=>n&&!/^\+?[\d ()-]+$/.test(n)||n&&![7,8,9,10,11,12,13,14,15].includes(n.replace(/\D/g,'').length)))return fail('Include the country code and 7 to 15 digits.')
 if(d.services?.some?.(x=>!Number.isInteger(x.icon)||x.icon<0||x.icon>5||(x.unit&&!['unit','sqm','fixture','point'].includes(x.unit))||(x.rate&&!(Number(x.rate)>0))))return fail('Check the service rate and unit.')

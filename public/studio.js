@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
 const ar=document.documentElement.dir==='rtl', t=(a,b)=>ar?b:a
 const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,mouse=matchMedia('(hover:hover) and (pointer:fine)').matches
+if(!location.search.includes('draft=')&&!navigator.doNotTrack?.startsWith('1'))navigator.sendBeacon('/view',location.pathname)
 const menu=$('.megapanel'),trigger=$('.megabtn'),nav=$('#nav'),services=nav.querySelector('a[href^="/services"]')
 let timer
 function toggle(show){clearTimeout(timer);menu.hidden=!show;trigger.setAttribute('aria-expanded',String(show))}
@@ -77,7 +78,33 @@ function go(i){
  $('.wizard progress').value=n+1
  next.textContent=n===4?t('Send request','إرسال الطلب'):t('Continue →','التالي ←')
  out.textContent=''
- if(n===4){let d=data();$('#summary').textContent=[d.property,d.service,d.message,d.visits&&d.visits+' ×',d.area,d.preferred,d.time,d.name,d.phone,d.email,wizard.elements.media.files[0]?.name].filter(Boolean).join('\n')}
+ if(n===4){
+  const d=data(),summary=$('#summary')
+  summary.replaceChildren()
+  const names=key=>all('.wizard [name='+key+']:checked + span').map(x=>x.textContent.trim()).join(ar?'، ':', ')
+  const rows=[
+   [0,t('Property','العقار'),names('property')],
+   [1,t('Services','الخدمات'),names('jobs')],
+   [2,t('Job details','تفاصيل العمل'),[d.message,d.visits&&d.visits+t(' visits per year',' زيارة سنوية'),wizard.elements.media.files[0]?.name]],
+   [3,t('Preferred visit','موعد الزيارة المفضل'),[d.area,[d.preferred,d.time].filter(Boolean).join(' ')]],
+   [3,t('Contact','التواصل'),[d.name,d.phone,d.email]]
+  ]
+  for(const [step,label,values] of rows){
+   const row=document.createElement('div'),edit=document.createElement('button'),title=document.createElement('b')
+   edit.type='button'
+   edit.textContent=t('Edit','تعديل')
+   edit.setAttribute('aria-label',edit.textContent+' '+label)
+   edit.onclick=()=>{if(!next.disabled)go(step)}
+   title.textContent=label
+   row.append(title,edit)
+   for(const value of [values].flat().filter(Boolean)){
+    const line=document.createElement('bdi')
+    line.textContent=value
+    row.append(line)
+   }
+   summary.append(row)
+  }
+ }
  if(wizard.getBoundingClientRect().top<80)wizard.scrollIntoView({block:'start'})
 }
 go(0);back.onclick=()=>go(n-1)
@@ -87,13 +114,25 @@ wizard.onsubmit=async ev=>{
  for(let field of steps[n].querySelectorAll('input,textarea'))if(!field.reportValidity())return
  if(n===1&&!d.service){out.textContent=t('Choose at least one service.','اختر خدمة واحدة على الأقل.');return}
  if(n===2&&(!d.message.trim()||file?.size>4194304)){out.textContent=t('Add details and keep files under 4 MB.','أضف التفاصيل وتأكد من حجم الملف.');return}
+ if(n===2&&file&&!['image/jpeg','image/png','image/webp','video/mp4','video/webm'].includes(file.type)){
+   out.textContent=t('Choose a JPG, PNG, WebP, MP4 or WebM file.','اختر ملف JPG أو PNG أو WebP أو MP4 أو WebM.');return
+ }
  if(n===3&&(!d.name.trim()||!d.area.trim()||d.phone.replace(/\D/g,'').length<7)){out.textContent=t('Check name, area and phone.','تحقق من الاسم والمنطقة والهاتف.');return}
  if(n<4)return go(n+1)
  next.disabled=back.disabled=true
  try{
- let payload=new FormData();payload.append('fields',JSON.stringify(d));if(file)payload.append('media',file)
- const res=await fetch('/inquiry',{method:'POST',body:payload}),msg=await res.text()
- if(!res.ok)throw Error(msg)
+ out.textContent=t('Sending request…','جارٍ إرسال الطلب…')
+ const options={method:'POST'}
+ if(file){
+  options.body=new FormData()
+  options.body.append('fields',JSON.stringify(d))
+  options.body.append('media',file)
+ }else{
+  options.headers={'Content-Type':'application/json'}
+  options.body=JSON.stringify(d)
+ }
+ const res=await fetch('/inquiry',options),msg=await res.text()
+ if(!res.ok||!/AF-\d+$/.test(msg))throw Error(t('We could not send your request. Check the details and try again.','تعذر إرسال طلبك. تحقق من البيانات وحاول مجدداً.'))
  wizard.classList.add('success');steps[n].hidden=next.hidden=back.hidden=true
  $('#step').textContent=t('Request received','تم استلام الطلب');out.textContent=t('Your reference is ','رقم طلبك ')+msg.split(' ').pop()
  }catch(e){out.textContent=e.message.slice(0,160)}finally{next.disabled=back.disabled=false}

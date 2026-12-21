@@ -73,5 +73,5 @@ assert.equal((await login(password)).status,401)
 assert.equal((await login(replacement)).status,303)
 for(let i=0;i<5;i++)assert.equal((await login('wrong')).status,401)
 assert.equal((await login('wrong')).status,429)
-console.log('Passed 24 public routes, admin, password change, sign-out, lockout, saved content, media, leads and quotation tests.')
+console.log('Passed '+(urls.length*2)+' public route and language checks, admin, password change, sign-out, lockout, saved content, media, leads and quotation tests.')
 
