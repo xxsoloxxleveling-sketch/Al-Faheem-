@@ -75,3 +75,25 @@ for(let i=0;i<5;i++)assert.equal((await login('wrong')).status,401)
 assert.equal((await login('wrong')).status,429)
 console.log('Passed 24 public routes, admin, password change, sign-out, lockout, saved content, media, leads and quotation tests.')
 
+
+const {model}=await import('../public/villa.mjs')
+const {group,fans}=model()
+let instances=0
+group.traverse(node=>{
+ if(node.isInstancedMesh){
+  instances+=node.count
+  node.computeBoundingSphere()
+  assert.ok(Number.isFinite(node.boundingSphere.radius))
+ }
+})
+assert.ok(instances>240)
+assert.equal(fans.length,2)
+for(const lang of ['en','ar']){
+ const html=await (await call('/?lang='+lang)).text()
+ assert.equal((html.match(/class="point"/g)||[]).length,6)
+ assert.equal((html.match(/data-pair="/g)||[]).length,2)
+ assert.ok(!html.includes('Sample reviews'))
+ assert.ok(html.includes('/residence.webp'))
+ assert.ok(!html.includes('data-rate="95"'))
+}
+console.log('3D villa:',instances,'instances, two fans. Both languages passed.')

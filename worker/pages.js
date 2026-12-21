@@ -206,7 +206,7 @@ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)shift(dx<0?1:-1)
 const box=$('.jobbox')
 if(box){
 const fields=all('.tasklist input'),options=all('[data-option]')
-const links=all('.detail a.btn[href^="/quote"],.jobfoot a,.banner a[href^="/quote"],header a.btn[href^="/quote"]')
+const links=all('.detail a.btn[href^="/quote"],.jobfoot a,.banner a[href^="/quote"],.quickbar a[href^="/quote"],header a.btn[href^="/quote"]')
 const base=new URL($('.jobfoot a').href)
 function updateJob(){
 const tasks=fields.filter(el=>el.checked).map(el=>el.value),selected=options.find(el=>el.getAttribute('aria-pressed')==='true')

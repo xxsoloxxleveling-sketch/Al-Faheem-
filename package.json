@@ -8,5 +8,5 @@
     "test": "node scripts/build.mjs && node scripts/test.mjs",
     "password": "node scripts/password.mjs"
   },
-  "dependencies": { "@vercel/blob": "^2.0.0" }
+  "dependencies": { "three": "0.178.0", "@vercel/blob": "^2.0.0" }
 }

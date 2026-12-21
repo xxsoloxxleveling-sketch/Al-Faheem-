@@ -5,3 +5,6 @@ dist/
 .local/
 *.log
 .DS_Store
+
+public/three.*.js
+public/three-license.txt
